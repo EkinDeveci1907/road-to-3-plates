@@ -11,7 +11,7 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 - Shayan: https://ekindeveci1907.github.io/road-to-3-plates/shayan/ (folder `shayan/` in this repo)
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
 
-## The plan (v5.11)
+## The plan (v5.12)
 Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B: every muscle twice a week. Big compound lifts get 2–3 hard sets of 6–8; isolation work gets 2–3 sets.
 Bench keeps 4–5 sets: Monday top set + 3 back-off sets + 1 wide-grip set; Thursday heavy set + 2 volume sets + 1 wide-grip set.
 The wide-grip set is always the last bench set: lighter, 10–12 reps.
@@ -22,14 +22,14 @@ then isolation, with biceps and triceps alternating at the end.
 - Mon Upper A: bench (top, back-off, wide) → barbell row → cable fly (2 sets) → pull-ups → DB lateral raise → reverse pec deck → EZ-bar curl → overhead rope extension → Bayesian cable curl → tricep pushdown
 - Wed Lower A: squat (top, back-off) → barbell Romanian deadlift (straps) → leg extension → seated leg curl → hip abductor → seated calf raise → decline sit-up (plate behind head) → cable crunch
 - Thu Upper B: bench (heavy, volume, wide) → lat pulldown → incline DB press → close-grip cable row → weighted dips → low-to-high cable fly → DB lateral raise → rope face pull → incline DB curl → EZ-bar incline skull crusher → African curl
-- Fri Lower B: DB shoulder press (first, fresh) → cable lateral raise → barbell lunge → hip thrust → leg extension → seated leg curl → hip adductor → seated calf raise → DB shrug → back extension → decline sit-up (plate behind head) → cable crunch
+- Fri Lower B: DB shoulder press (first, fresh) → barbell lunge → hip thrust → leg extension → seated leg curl → hip adductor → seated calf raise → DB shrug → back extension → decline sit-up (plate behind head) → cable crunch
 
-Side delts get three days (Mon, Thu, Fri) because they were the one muscle under 10 hard sets a week.
+Side delts get the dumbbell lateral raise on Mon and Thu. Friday's cable lateral raise was taken out on Nov 30 (v5.12); it's still a swap for the dumbbell one.
 
 ## How targets work
 - Every exercise: the heaviest weight from the last time you did it (any day) + 5 lbs, once a week.
 - Small shoulder and arm lifts (lateral raises, rear delts, curls, triceps) and the decline sit-up: same weight until every set at that weight hits the top of the rep range, then + 5 lbs. On a 35 lb dumbbell, 5 lbs is a 14% jump, so it's earned with reps first. Already did it earlier this week → same weight. Sets of 2 reps or fewer don't count. No deload week (taken out Nov 23).
-- Bench: Monday's top set and Thursday's heavy set are one chain, each 5 lbs more than the last heavy bench (210 Thu → 215 Mon → 220 Thu). Back-off sets, Thursday volume sets and the wide-grip set each follow their own last weight, +5 a week (first wide-grip set: about 75% of the top set). The 11-week table in `BENCH_TOP` is only the starting line; Settings → Your numbers resets it from a new 5-rep max.
+- Bench: Monday's top set and Thursday's heavy set are one chain, each 5 lbs more than the last heavy bench (210 Thu → 215 Mon → 220 Thu). Back-off sets, Thursday volume sets and the wide-grip set each follow their own last weight, +5 a week (first wide-grip set: about 75% of the top set). The 11-week table in `BENCH_TOP` is only the starting line; Settings → Your numbers resets it from a new 5-rep max. After week 11 nothing stops: the top bar keeps counting (Week 12, 13, ...) and the top-set list on Progress keeps rolling (last 8 weeks, this week, next 2).
 - Bodyweight-only (pull-ups): add 5 lbs once every set reaches the top of the rep range.
 - "Last time" shows the most recent time you did that exercise, any day. A skipped day (only 0 × 0 sets or just a note) doesn't count. Bench rows show every bench set from that day.
 - The Bayesian cable curl (Monday) keeps its code name `Behind-the-body cable curl`.
@@ -48,6 +48,8 @@ Everything logged on this phone, for 4 weeks, 12 weeks or all time. It only read
 - All seven days across the top, opens on today. Tue, Sat and Sun are rest days: a rest page (eat, sleep, chill) that says what's next, offers "Train anyway", and keeps a missed day open until Sunday ("Do Lower B today").
 - Mon/Wed/Thu/Fri dots fill in as the week goes. Swipe left or right to move between days.
 - A finished exercise folds to one line. Once a workout is saved the bar says "Workout done" with a Review button.
+- The last set of the workout doesn't start a rest timer; it says to tap End workout (v5.12). A set logged as 0 × 0 isn't counted as a set anywhere.
+- Bench and squat rows show their own last sets when folded (the back-off row shows the back-off sets, not the top set). The date at the bottom can't be set to a day that hasn't happened.
 - Left open in the background and opened again on a new day, Today moves to that day (v5.8). A workout you're still logging past midnight stays on screen with its own date.
 - Rest timer: silent. When rest is over it shows "Go" and highlights the next set (no beep).
 - Progress: weight-gain pace from weekly weigh-in averages, and a 315 countdown from the heavy-bench chain.
@@ -85,6 +87,7 @@ The Google Sheet file (`logs.json`) and exercise photos are stubbed out, so test
 - `tests/test_new_day.py` (system + integration): Today on a new day, sheet sync after undo, unreadable storage.
 - `tests/test_backup.py` (integration): CSV export ↔ restore, JSON restore, never losing or duplicating a workout.
 - `tests/test_copies.py` (system): every copy opens clean, each person only sees their own workouts, logging and saving a set, an update never touches saved workouts.
+- `tests/test_after_block.py` (system): week 12 and later, the rolling top-set list, the Today fixes from v5.12.
 - `tests/test_build.py` (build): committed friend copies match a fresh build, no Eko data in them, the script parses, offline files exist.
 - `tests/test_real_backup.py`: restores a real phone export end to end. Skipped unless you run `R3P_BACKUP=path/to/export.csv pytest tests/test_real_backup.py`.
 
