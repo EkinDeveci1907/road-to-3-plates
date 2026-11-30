@@ -588,7 +588,7 @@ function lbs(n){return Math.round(n).toLocaleString('en-CA')}
 var LS={bad:false,get:function(k,d){var v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){LS.keep(k,v);return d}},
  keep:function(k,v){if(v==null)return;LS.bad=true;try{if(localStorage.getItem(k+'.unreadable')==null)localStorage.setItem(k+'.unreadable',v);}catch(e){/* phone storage full: nothing more we can do here */}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 var K={drafts:P+'.drafts',sessions:P+'.sessions',bw:P+'.bw',checks:P+'.checks',seeded:P+'.seeded',hint:P+'.hideInstall'};
-var APP_VERSION='5.11 (Nov 26)';
+var APP_VERSION='5.12 (Nov 30)';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= targets ================= */
@@ -851,6 +851,9 @@ function lastDone(rex,before){
   }
   return null;
 }
+/* Bench and squat rows: this row's own sets from that day (the back-off row shows the back-off sets, not the top set).
+   If that day didn't have this row, every bench (or squat) set from it. */
+function ownSets(last,rex){var own=last.parts.filter(function(e){return e.name===rex.name});return own.length?allSets({parts:own}):allSets(last);}
 function allSets(last){var out=[];last.parts.forEach(function(e){out=out.concat(e.sets||[])});return out;}
 function partLabel(name,date){
   return ({'Bench press – top set':'TOP SET','Bench press – back-off sets':'BACK-OFF','Bench press – heavy set':'HEAVY SET','Bench press – volume':'VOLUME','Bench press – wide grip':'WIDE GRIP','Squat – top set':'TOP SET','Squat – back-off sets':'BACK-OFF','Bench press':'BENCH','Squat':'SQUAT'})[name]||'SETS';
@@ -882,7 +885,7 @@ function videoLink(rex){
 /* ================= views ================= */
 var SC=document.getElementById('scroller'),main=document.getElementById('main'),ghost=document.getElementById('ghost'),weeksEl=document.getElementById('weeks'),sheetEl=document.getElementById('sheet'),sheetBg=document.getElementById('sheetBg'),sheetIn=document.getElementById('sheetIn'),finishEl=document.getElementById('finish'),finishMeta=document.getElementById('finishMeta'),finishBtn=document.getElementById('finishBtn');
 var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', CHEV='<svg class="ex__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-function renderWeeks(ds){var wi=weekIndex(ds);weeksEl.textContent=(wi>=0&&wi<=10)?'Week '+(wi+1)+' of 11':'';}
+function renderWeeks(ds){var wi=weekIndex(ds);weeksEl.textContent=wi<0?'':wi<=10?'Week '+(wi+1)+' of 11':'Week '+(wi+1);}
 function segHtml(items,cur,attr,cls){var idx=0;items.forEach(function(x,i){if(x[0]===cur)idx=i;});return '<div class="seg'+(cls?' '+cls:'')+'" role="group" style="--n:'+items.length+'"><span class="seg__thumb" style="transform:translateX('+(idx*100)+'%)" aria-hidden="true"></span>'+items.map(function(x){return '<button type="button" '+attr+'="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</button>'}).join('')+'</div>';}
 function slideSeg(b,fn){var th=b.parentNode.querySelector('.seg__thumb'),idx=Array.prototype.indexOf.call(b.parentNode.querySelectorAll('button'),b);if(th&&!reduced){th.style.transform='translateX('+(idx*100)+'%)';setTimeout(function(){keepScroll(fn)},160);}else keepScroll(fn);}
 function lastBlock(rex,before){
@@ -961,7 +964,7 @@ function renderToday(){
   if(d.saved)h+=receipt(w,d);
   h+='<ul class="list" aria-label="Exercises" style="list-style:none;padding:0">';
   list.forEach(function(rex,i){
-    var e=drafts[i],open=S.openEx[w.key]===i,done=e.sets.filter(function(s){return s.done}).length,complete=done===e.sets.length&&done>0,last=lastDone(rex,d.date),b=last?bestSet(allSets(last)):null,isMain=!!rex.kind,rec=recommend(rex,d.date);
+    var e=drafts[i],open=S.openEx[w.key]===i,done=e.sets.filter(function(s){return s.done}).length,complete=done===e.sets.length&&done>0,last=lastDone(rex,d.date),b=last?bestSet(ownSets(last,rex)):null,isMain=!!rex.kind,rec=recommend(rex,d.date);
     h+='<li class="ex'+(open?' open':'')+(complete?' is-complete':'')+(isMain?' is-main':'')+'" data-ex="'+i+'">'+(S.prFlash===String(i)?'<span class="pr" aria-hidden="true">NEW BEST</span>':'')+
       '<h2><button type="button" class="ex__head" data-act="toggle" aria-expanded="'+open+'" aria-controls="exb-'+i+'"><span class="ex__name"><span class="ex__ck" aria-hidden="true">'+CHECK+'</span>'+esc(rex.label)+(rex.sub&&rex.sub!=='Swapped in'&&rex.sub!=='Added today'?' <span class="ex__kind">'+esc(rex.sub)+'</span>':'')+'</span>'+
       '<span class="ex__sub"><span class="count" aria-hidden="true">'+e.sets.map(function(s){return '<i'+(s.done?' class="on"':'')+'></i>'}).join('')+'</span>'+(b?'Last <em class="num">'+esc(wl(b.w,rex.bw)+' × '+b.r)+'</em> · '+esc(fmt(last.date)):(last?'Last '+esc(fmt(last.date)):'No history yet'))+(rex.swapped?' · swapped':'')+'</span>'+
@@ -972,7 +975,7 @@ function renderToday(){
     if(rex.hint)body+='<p class="hint">'+esc(rex.hint)+'</p>';
     h+='<div class="ex__body" id="exb-'+i+'"><div><div class="ex__inner">'+body+lastBlock(rex,d.date)+setRows(rex,e,d.date,i)+'</div></div></div></li>';});
   h+='<li class="ex add-row">'+(S.addOpen?'<label class="flabel" for="addIn">Add an exercise to today</label><div class="inline" style="margin:0 0 12px"><input class="field" id="addIn" placeholder="e.g. Chest fly machine" autocomplete="off"><button type="button" class="btn" data-act="addgo">Add</button></div>':'<button type="button" class="link" data-act="addopen" style="min-height:52px">+ Add exercise</button>')+'</li></ul>';
-  h+='<label class="dateline">Logging this for <input type="date" data-f="date" value="'+esc(d.date)+'"></label></div>';
+  h+='<label class="dateline">Logging this for <input type="date" data-f="date" max="'+todayStr()+'" value="'+esc(d.date)+'"></label></div>';
   main.innerHTML=h;S.prFlash=null;updateFinish();
 }
 function openHowTo(rex){
@@ -989,7 +992,7 @@ sheetEl.addEventListener('click',function(ev){if(ev.target.closest('[data-close]
     if(cd.saved&&cd.date+'-'+cw.key===rv.dataset.id)toast('Change any set below. Save changes shows up once something changes.');
     else editSession(rv.dataset.id);}
   if(ev.target.closest('[data-act="revagain"]')){closeSheet();startAgain();}});
-function sessionStats(sess){var sets=0,vol=0;(sess.exercises||[]).forEach(function(e){(e.sets||[]).forEach(function(x){sets++;if(x.w>0&&x.r>0)vol+=x.w*x.r;});});return {sets:sets,vol:vol};}
+function sessionStats(sess){var sets=0,vol=0;(sess.exercises||[]).forEach(function(e){(e.sets||[]).forEach(function(x){if(!(+x.r>0))return;sets++;if(x.w>0)vol+=x.w*x.r;});});return {sets:sets,vol:vol};}
 /* One slim line once a workout is saved. The numbers live in the bottom bar and in Review workout. */
 function receipt(w,d){
   var sess=S.sessions.filter(function(s){return s.id===d.date+'-'+w.key})[0];if(!sess)return '';
@@ -1066,16 +1069,19 @@ function weekResult(i,lift){var a=weekStart(i),b=weekStart(i+1),best=null;S.sess
 /* The block week by week: each week's top set, the same number the Today tab gives (future weeks are counted forward). */
 function roadList(lift){
   var now=weekIndex(todayStr()),kind=lift==='bench'?'benchTop':'squatTop',h='<ul class="road">';
-  for(var i=0;i<=10;i++){
-    var rw=roadWeek(i),plan=rw[kind],res=weekResult(i,lift),cls='',txt='',mark='';
-    var t=(plan.done||plan.easy)?plan:topTarget(lift,i,ymd(weekStart(i)));
+  /* The 11-week table is only the starting line. The list always shows the next 2 weeks too, and once the
+     table is over it keeps rolling: the last 8 weeks, this week and the next 2. */
+  var end=Math.max(10,now+2),first=now>10?end-10:0;
+  for(var i=first;i<=end;i++){
+    var rw=roadWeek(i),plan=rw?rw[kind]:null,res=weekResult(i,lift),cls='',txt='',mark='';
+    var t=(plan&&(plan.done||plan.easy))?plan:topTarget(lift,i,ymd(weekStart(i)));
     if(res){
       txt=res.w+' lbs × '+res.r;
       if(t.done||(res.w>=t.w&&res.r>=+firstInt(t.reps))){cls='hit';if(!t.done)mark=' ✓';}
       else if(res.r<=2){cls='miss';mark=' · doesn’t count';}
     }
     if(i===now)cls+=' now';
-    h+='<li class="'+cls+'"><span class="wk">'+esc(weekStart(i).toLocaleDateString('en-CA',{month:'short',day:'numeric'}))+'</span><span class="tg">'+esc(t.done?'Done Tue':t.w+' lbs × '+t.reps)+(rw.deload?' <span style="color:var(--tx3);font-weight:500">deload</span>':'')+'</span><span class="res">'+esc((txt||(i===now?'This week':''))+mark)+'</span></li>';
+    h+='<li class="'+cls+'"><span class="wk">'+esc(weekStart(i).toLocaleDateString('en-CA',{month:'short',day:'numeric'}))+'</span><span class="tg">'+esc(t.done?'Done Tue':t.w+' lbs × '+t.reps)+(rw&&rw.deload?' <span style="color:var(--tx3);font-weight:500">deload</span>':'')+'</span><span class="res">'+esc((txt||(i===now?'This week':''))+mark)+'</span></li>';
   }
   return h+'</ul>';
 }
@@ -1112,7 +1118,7 @@ function liftCards(lift){
     var eta=benchEta();if(eta)h+='<p class="next eta"><b>'+(eta.n?'315 around '+esc(eta.date.toLocaleDateString('en-CA',{month:'short',day:'numeric'})):'315 is next')+'</b>'+(eta.n?eta.n+' heavy day'+(eta.n===1?'':'s')+' to go, if every one goes up 5 lbs from your last heavy bench ('+eta.from+' lbs). Updates every time you log.':'Your next heavy set is 315 or more. Go get it.')+'</p>';}
   h+=chart(ser,GOAL,'315 lbs',(lift==='bench'?'Bench':'Squat')+' estimated max over time');
   h+='<p class="fine">Estimated max = weight × (1 + reps ÷ 30).'+(lift==='bench'?' 3 plates is a long road. Eating enough to get to '+BWG+'+ lbs is a big part of it.':'')+'</p></section>';
-  h+='<section class="card" aria-labelledby="rb-h"><h2 id="rb-h">'+(lift==='bench'?'This block · '+(CFG.seed?'back to 235':'top sets'):'This block')+'</h2><p class="eyebrow" style="margin-top:4px">'+(lift==='bench'?'Monday’s top set. Every heavy bench day, Monday or Thursday, is 5 lbs more than the last one. 2 reps or fewer doesn’t count.':'Up 5 lbs every week from your last top set. 2 reps or fewer doesn’t count.')+'</p>'+roadList(lift)+'</section>';
+  h+='<section class="card" aria-labelledby="rb-h"><h2 id="rb-h">'+(weekIndex(todayStr())>10?'Top sets · week by week':lift==='bench'?'This block · '+(CFG.seed?'back to 235':'top sets'):'This block')+'</h2><p class="eyebrow" style="margin-top:4px">'+(lift==='bench'?'Monday’s top set. Every heavy bench day, Monday or Thursday, is 5 lbs more than the last one. 2 reps or fewer doesn’t count.':'Up 5 lbs every week from your last top set. 2 reps or fewer doesn’t count.')+'</p>'+roadList(lift)+'</section>';
   return h;
 }
 /* Weekly average of your weigh-ins, and how fast it's moving: the last two weeks that have a weigh-in. */
@@ -1475,7 +1481,7 @@ function setChecks(mut){var t=todayStr(),all=JSON.parse(JSON.stringify(S.checks|
 document.querySelector('.tabs').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var t=b.dataset.tab;if(t===S.tab&&!S.view){SC.scrollTo({top:0,behavior:reduced?'auto':'smooth'});return;}var dir=S.view?'r':(TABS.indexOf(t)>TABS.indexOf(S.tab)?'l':'r');S.view=null;S.tab=t;S.swapOpen=null;S.addOpen=false;S.calSel=null;S.calMonth=null;swapView(dir,render);main.focus({preventScroll:true});});
 document.querySelector('.top').addEventListener('click',function(ev){if(ev.target.closest('[data-nav="settings"]'))openSettings();});
 main.addEventListener('input',function(ev){var el=ev.target,f=el.dataset.f;if(S.tab!=='today'||!f)return;var d=draftFor(S.activeKey);
-  if(f==='date'){if(el.value){d.date=el.value;saveDrafts();if(d.saved)updateFinish();}return;}var sec=el.closest('[data-ex]');if(!sec)return;var w=workout(S.activeKey),rex=exList(w,d)[+sec.dataset.ex],e=exDraft(d,rex);
+  if(f==='date'){if(el.value>todayStr()){el.value=d.date;toast('That day hasn’t happened yet. Pick today or an earlier day.');return;}if(el.value){d.date=el.value;saveDrafts();if(d.saved)updateFinish();}return;}var sec=el.closest('[data-ex]');if(!sec)return;var w=workout(S.activeKey),rex=exList(w,d)[+sec.dataset.ex],e=exDraft(d,rex);
   if(f==='note'){e.note=el.value;saveDrafts();if(d.saved)updateFinish();return;}var s=e.sets[+el.closest('.set').dataset.set];s[f]=el.value.replace(',','.');saveDrafts();if(d.saved)updateFinish();});
 /* Swipe left or right on Today to move between the four days. A swipe is mostly sideways, quick, and
    not on a weight/rep stepper, a text box or a row of chips (those scroll or type). */
@@ -1533,9 +1539,10 @@ main.addEventListener('click',function(ev){
     else if(act==='remove'){if(e.sets.length>1)e.sets.pop();}
     else if(act==='inc'||act==='dec'){var row=b.closest('.set'),s=e.sets[+row.dataset.set],f=b.dataset.f,inp=row.querySelector('input[data-f="'+f+'"]');var base=num(s[f]!==''?s[f]:inp.placeholder);if(base==null)base=0;var v=Math.max(0,base+(act==='inc'?(f==='w'?5:1):-(f==='w'?5:1)));s[f]=String(v);inp.value=s[f];saveDrafts();if(d.saved)updateFinish();return;}
     else if(act==='check'){var row2=b.closest('.set'),si=+row2.dataset.set,s2=e.sets[si],pr=false;
-      if(!s2.done){var wi2=row2.querySelector('input[data-f="w"]'),ri2=row2.querySelector('input[data-f="r"]');if(s2.w===''&&wi2.placeholder!=='')s2.w=wi2.placeholder;if(s2.r===''&&ri2.placeholder!=='')s2.r=ri2.placeholder;if(!d.startedAt&&!d.saved)d.startedAt=Date.now();s2.done=true;startTimer(rex.rest);
+      if(!s2.done){var wi2=row2.querySelector('input[data-f="w"]'),ri2=row2.querySelector('input[data-f="r"]');if(s2.w===''&&wi2.placeholder!=='')s2.w=wi2.placeholder;if(s2.r===''&&ri2.placeholder!=='')s2.r=ri2.placeholder;if(!d.startedAt&&!d.saved)d.startedAt=Date.now();s2.done=true;var allDn=list.every(function(r){return exDraft(d,r).sets.every(function(x){return x.done})});if(allDn)stopTimer();else startTimer(rex.rest);
         var wv=num(s2.w),rv=num(s2.r),prev=bestE1rm(rex.name,d.date);
         if(wv>0&&rv>0&&prev>0&&e1rm(wv,rv)>prev+0.5&&!e.sets.some(function(x,k){return k!==si&&x.done&&x.pr})){s2.pr=true;pr=true;toast('New best on '+rex.label+': '+wv+' lbs\u00a0×\u00a0'+rv);}
+        if(allDn&&!pr&&!d.saved)toast('Every set done. Tap End workout to save.','',null,4000);
         saveDrafts();patchSet(i,si);if(pr&&!sec.querySelector('.pr')){var tag=document.createElement('span');tag.className='pr';tag.textContent='NEW BEST';tag.setAttribute('aria-hidden','true');sec.style.position='relative';sec.appendChild(tag);}
         if(e.sets.every(function(x){return x.done})){for(var k=i+1;k<list.length;k++){if(!exDraft(d,list[k]).sets.every(function(x){return x.done})){setTimeout(function(){openEx(k)},260);break;}}}
       }else{s2.done=false;s2.pr=false;saveDrafts();patchSet(i,si);}
