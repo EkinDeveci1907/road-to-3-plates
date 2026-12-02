@@ -11,36 +11,31 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 - Shayan: https://ekindeveci1907.github.io/road-to-3-plates/shayan/ (folder `shayan/` in this repo)
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
 
-## The plan (v5.14)
-Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B: every muscle twice a week. Big compound lifts get 2–3 hard sets of 6–8; isolation work gets 2–3 sets.
-Bench keeps 4–5 sets: Monday top set + 3 back-off sets + 1 wide-grip set; Thursday heavy set + 2 volume sets + 1 wide-grip set.
-The wide-grip set is always the last bench set: lighter, 10–12 reps.
+## The plan (v6.0, Dec 2)
+Rebuilt from a research audit of the whole routine. Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B, same as before, with fewer and better-placed sets.
+Every row shows the exact weight, the reps and a target effort. RPE is how hard a set felt out of 10: 10 = nothing left, 9 = 1 rep left, 8 = 2 reps left.
 
-Bench grip (since Dec 2, v5.14): one finger-width wider per hand than the old grip (thumb tip at the edge of the knurling), about 1.5× shoulder width.
-The first bench row of each bench day shows a drawing of the old and new hand position on the bar, with the set-up steps under it (`gripBlock`).
-In my copy the bench restarted lighter on that grip: top/heavy set from 225 for 4–5 reps, back-off and volume sets from 205. Bench logs from before Dec 2 no longer set those targets (`CFG.grip`). Friends' copies only get the new grip cue, their numbers carry on.
+- Mon Upper A: bench top set, paused (1 × 3 at RPE 8) → paused back-off sets (3 × 5 at RPE 7–8) → weighted pull-ups 3 × 6–8 → incline dumbbell press 3 × 8–10 → chest-supported row 3 × 8–10 → dumbbell lateral raise 3 × 12–15 → reverse pec deck 2 × 12–15 → overhead rope extension 3 × 8–12 → incline dumbbell curl 3 × 8–12
+- Wed Lower A: squat top set (1 × 4 at RPE 8) → back-off sets (2 × 6 at RPE 7) → barbell Romanian deadlift 3 × 6–8 → seated leg curl 3 × 8–12 → leg extension 2 × 10–12 → seated calf raise 3 × 10–15 → cable lateral raise 3 × 12–20 → cable crunch 3 × 10–15
+- Thu Upper B: bench volume sets (4 × 6 at RPE 7–8) → close-grip bench 3 × 6–8 → lat pulldown 3 × 8–12 → close-grip cable row 2 × 10–12 → cable fly 3 × 10–15 → dumbbell lateral raise 3 × 12–15 → EZ-bar incline skull crusher 3 × 8–12 → EZ-bar curl 3 × 8–10
+- Fri Lower B: barbell lunge 3 × 8 → hip thrust 2 × 8–10 → seated leg curl 3 × 8–12 → leg extension 3 × 10–12 → single-arm lat pulldown 2 × 10–12 → cable lateral raise 3 × 12–20 → rope face pull 2 × 12–15 → dumbbell hammer curl 2 × 10–12 → cable crunch 2 × 10–15
 
-Order rules: the day's big lift first, then push and pull take turns so nothing is already burnt out before its next hard lift,
-then isolation, with biceps and triceps alternating at the end.
+What changed from v5: the wide-grip bench set, Friday shoulder press, dips, archer pull, shrugs, back extensions, decline sit-ups, pushdowns, the Bayesian and African curls, the abductor, the low-to-high fly and the barbell row are out. Paused bench, close-grip bench, the chest-supported row, the single-arm lat pulldown and the hammer curl are in. Side delts went from 5–6 sets a week to 12. Dips are a swap for close-grip bench.
 
-- Mon Upper A: bench (top, back-off, wide) → barbell row → cable fly (2 sets) → pull-ups → DB lateral raise → reverse pec deck → EZ-bar curl → overhead rope extension → Bayesian cable curl → tricep pushdown
-- Wed Lower A: squat (top, back-off) → barbell Romanian deadlift (straps) → leg extension → seated leg curl → hip abductor → seated calf raise → decline sit-up (plate behind head) → cable crunch
-- Thu Upper B: bench (heavy, volume, wide) → lat pulldown → incline DB press → close-grip cable row → weighted dips → low-to-high cable fly → DB lateral raise → rope face pull → incline DB curl → EZ-bar incline skull crusher → African curl
-- Fri Lower B: DB shoulder press (first, fresh) → cable archer pull → barbell lunge → hip thrust → leg extension → seated leg curl → hip adductor → seated calf raise → DB shrug → back extension → decline sit-up (plate behind head) → cable crunch
+Bench grip (since Dec 2): one finger-width wider per hand than the old grip (thumb tip at the edge of the knurling), about 1.5× shoulder width.
+The first bench row of each bench day shows a drawing of the old and new hand position on the bar, with the set-up steps under it (`gripBlock`). Close-grip bench: index fingers where the knurling starts.
 
-Friday's cable archer pull (since Dec 2, v5.13) is right after the shoulder press: one arm at a time, rear delts, 2 sets of 12–15, log one handle.
-Side delts get the dumbbell lateral raise on Mon and Thu. Friday's cable lateral raise was taken out on Nov 30 (v5.12); it's still a swap for the dumbbell one.
-
-## How targets work
-- Every exercise: the heaviest weight from the last time you did it (any day) + 5 lbs, once a week.
-- Small shoulder and arm lifts (lateral raises, rear delts, curls, triceps) and the decline sit-up: same weight until every set at that weight hits the top of the rep range, then + 5 lbs. On a 35 lb dumbbell, 5 lbs is a 14% jump, so it's earned with reps first. Already did it earlier this week → same weight. Sets of 2 reps or fewer don't count. No deload week (taken out Nov 23).
-- Bench: Monday's top set and Thursday's heavy set are one chain, each 5 lbs more than the last heavy bench (210 Thu → 215 Mon → 220 Thu). Back-off sets, Thursday volume sets and the wide-grip set each follow their own last weight, +5 a week (first wide-grip set: about 75% of the top set). The 11-week table in `BENCH_TOP` is only the starting line; Settings → Your numbers resets it from a new 5-rep max. After week 11 nothing stops: the top bar keeps counting (Week 12, 13, ...) and the top-set list on Progress keeps rolling (last 8 weeks, this week, next 2).
-- Bodyweight-only (pull-ups): add 5 lbs once every set reaches the top of the rep range.
-- "Last time" shows the most recent time you did that exercise, any day. A skipped day (only 0 × 0 sets or just a note) doesn't count. Bench rows show every bench set from that day.
-- The Bayesian cable curl (Monday) keeps its code name `Behind-the-body cable curl`.
-- Thursday's African curl (since Nov 26, in place of the Bayesian curl) starts its own history: the Bayesian numbers are one cable handle, the African curl is one dumbbell. The Bayesian curl is still a swap.
-- Friday's barbell lunge (since Nov 26, in place of the Bulgarian split squat) starts its own history: the split squat was logged as one dumbbell, the lunge is the whole bar. The split squat is still a swap.
-- Wednesday's RDL is the barbell one (`Romanian deadlift`) and carries on from those logs. The dumbbell RDL is still a swap option with its own history, because barbell numbers are the whole bar, not one dumbbell.
+## How targets work (the RPE calculator)
+The number in grey in the weight box is the weight to use. Ticking a set without typing logs that weight and the target reps.
+- Starting weights: logs from before Dec 2 (`PLAN6`) only set where each exercise starts. The app takes the best set from your last three sessions of it, works out an estimated max, and turns that into the weight that should reach the top of the rep range at the target effort (`rpeLoad`). My copy also has first weights from the audit for some rows (`CFG.first`: bench 230, squat 240, close-grip 170, pull-ups +35 and so on); friends' copies use the calculator for everything.
+- Bench and squat top sets: after each set you tap the RPE you felt. RPE 8 or easier (or no RPE tapped) → 5 lbs more next week. RPE 8.5–9 → same weight. Over RPE 9 or a missed rep → 10 lbs less.
+- Back-off and volume sets: up 5 lbs when every set got its reps at RPE 7.5 or easier, 5 lbs less when a set fell 2 reps short or went over RPE 9, otherwise the same weight. Their first weight is a share of the top set (paused back-offs 89%, Thursday volume 85%, squat back-offs 90%).
+- Everything else (double progression): same weight until every set hits the top of the rep range, then up 5 lbs. If the first set falls under the bottom of the range, 5 lbs less.
+- A bench or squat row stays open after its last set until the RPE is tapped, then the next exercise opens.
+- The RPE is saved with the set and is the last column (`rpe`) of the CSV export. Older exports without it still restore.
+- "Last time" shows the most recent time you did that exercise, any day. A skipped day (only 0 × 0 sets or just a note) doesn't count.
+- Progress: the 315 date is the earliest it could be if every Monday top set went up 5 lbs. It is not a forecast.
+- No deload weeks. The Monday top set drops 10 lbs by itself after a miss.
 
 ## Stats tab (v5.9)
 Everything logged on this phone, for 4 weeks, 12 weeks or all time. It only reads, it never saves, so it can't change anyone's data.
@@ -57,7 +52,7 @@ Everything logged on this phone, for 4 weeks, 12 weeks or all time. It only read
 - Bench and squat rows show their own last sets when folded (the back-off row shows the back-off sets, not the top set). The date at the bottom can't be set to a day that hasn't happened.
 - Left open in the background and opened again on a new day, Today moves to that day (v5.8). A workout you're still logging past midnight stays on screen with its own date.
 - Rest timer: silent. When rest is over it shows "Go" and highlights the next set (no beep).
-- Progress: weight-gain pace from weekly weigh-in averages, and a 315 countdown from the heavy-bench chain.
+- Progress: weight-gain pace from weekly weigh-in averages, and a 315 countdown from the Monday top set.
 
 ## Updating
 Every copy is built from this repo's `index.html`. A change goes like this:
