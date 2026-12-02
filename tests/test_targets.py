@@ -361,3 +361,24 @@ def test_heavier_accessories_still_go_up_5_at_the_top_of_the_range(open_app):
 
     # Act + Assert
     assert app.target("upperA", "Incline DB press", NEXT_MON)["w"] == 75
+
+
+@pytest.mark.unit
+def test_rows_with_a_first_weight_show_it_in_grey_before_anything_is_logged(open_app):
+    # Arrange: first week of the new plan, nothing logged on it yet
+    app = open_app("eko", sessions=OLD_GRIP, today="2026-12-02")
+
+    # Act: the weight box of every exercise on all four days
+    boxes = app.page.evaluate("""() => { const t = window.__r3p, days = {lowerA: '2026-12-02', upperB: '2026-12-03', lowerB: '2026-12-04', upperA: '2026-12-07'}, out = {};
+        for (const k in days) t.workout(k).ex.forEach(x => { out[k + ' / ' + x.name] = t.phWeight(t.resolveEx(x, t.weekIndex(days[k]), days[k]), days[k]); });
+        return out; }""")
+
+    # Assert: bench, squat and every row the audit gave a first weight are filled in, including the
+    # single-arm pulldown that has never been logged
+    want = {"lowerA / Squat – top set": "240", "lowerA / Squat – back-off sets": "215", "lowerA / Romanian deadlift": "160",
+            "lowerA / Seated calf raise": "125", "lowerA / Cable crunch": "75", "upperB / Bench press – volume": "195",
+            "upperB / Close-grip bench press": "170", "upperB / Lat pulldown": "180", "lowerB / Barbell lunge": "70",
+            "lowerB / Hip thrust": "360", "lowerB / Single-arm lat pulldown": "60", "lowerB / Hammer curl": "30",
+            "upperA / Bench press – top set": "230", "upperA / Bench press – back-off sets": "205", "upperA / Pull-ups": "35",
+            "upperA / Incline DB press": "70", "upperA / DB lateral raise": "20", "upperA / Overhead cable extension": "55"}
+    assert {k: boxes[k] for k in want} == want

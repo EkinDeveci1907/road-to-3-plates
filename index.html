@@ -504,7 +504,7 @@ var IMG='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercis
    tools/make-friend.py rewrites only this block (plus the title and brand) to build a friend's copy. */
 var P;var CFG={owner:'Eko',prefix:'r235',setup:false,bench:185,squat:185,bwGoal:155,heightIn:68,age:23,start:[2026,8,28],bestBench:{w:235,r:3},seed:true,
   /* First weights on plan 6, where the audit set one. Everything else starts from the RPE calculator. Only this build has them. */
-  first:{'Bench press – top set':230,'Squat – top set':240,'Close-grip bench press':170,'Pull-ups':35,'Incline DB press':70,'DB lateral raise':20,'Overhead cable extension':55,'Romanian deadlift':160,'Seated calf raise':125,'Cable crunch':75,'Lat pulldown':180,'Barbell lunge':70,'Hip thrust':360,'Hammer curl':30}};
+  first:{'Bench press – top set':230,'Squat – top set':240,'Close-grip bench press':170,'Pull-ups':35,'Incline DB press':70,'DB lateral raise':20,'Overhead cable extension':55,'Romanian deadlift':160,'Seated calf raise':125,'Cable crunch':75,'Lat pulldown':180,'Barbell lunge':70,'Hip thrust':360,'Hammer curl':30,'Single-arm lat pulldown':60}};
 /* ================= plan ================= */
 P=CFG.prefix;
 var PROF=(function(){try{return JSON.parse(localStorage.getItem(CFG.prefix+'.profile'))||null}catch(e){return null}})();
@@ -608,7 +608,7 @@ function lbs(n){return Math.round(n).toLocaleString('en-CA')}
 var LS={bad:false,get:function(k,d){var v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){LS.keep(k,v);return d}},
  keep:function(k,v){if(v==null)return;LS.bad=true;try{if(localStorage.getItem(k+'.unreadable')==null)localStorage.setItem(k+'.unreadable',v);}catch(e){/* phone storage full: nothing more we can do here */}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 var K={drafts:P+'.drafts',sessions:P+'.sessions',bw:P+'.bw',checks:P+'.checks',seeded:P+'.seeded',hint:P+'.hideInstall'};
-var APP_VERSION='6.3 (Dec 2)';
+var APP_VERSION='6.3.1 (Dec 2)';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= targets ================= */
