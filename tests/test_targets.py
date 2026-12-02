@@ -253,3 +253,19 @@ def test_page_shows_weight_reps_and_effort_for_an_accessory(open_app):
     # Assert: 70 lbs x 8-10 with 1-2 reps left, 3 sets
     assert "70" in card and "8–10" in card and "1–2 reps left" in card and "3 sets" in card
     assert app.errors == []
+
+
+@pytest.mark.unit
+def test_the_day_of_the_plan_change_is_already_on_the_new_plan(open_app):
+    # Arrange: Wednesday Dec 2, the day the plan changed; the last squat day was 245 x 4
+    old = workout("2026-11-25", "lowerA", "Lower A", [("Squat – top set", [(245, 4)]), ("Squat – back-off sets", [(225, 6), (225, 6)]),
+                                                     ("Seated calf raise", [(150, 15), (125, 20), (125, 20)])])
+    app = open_app("eko", sessions=[old], today="2026-12-02")
+
+    # Act
+    top = app.target("lowerA", "Squat – top set", "2026-12-02")
+    back = app.target("lowerA", "Squat – back-off sets", "2026-12-02")
+    calves = app.target("lowerA", "Seated calf raise", "2026-12-02")
+
+    # Assert: the new plan's first weights, not last week's numbers plus 5
+    assert (top["w"], back["w"], calves["w"]) == (240, 215, 125)
