@@ -530,8 +530,10 @@ var WORKOUTS=[
    /* African curl replaced Thursday's Bayesian curl on Nov 26. Monday keeps the Bayesian curl. It starts its own history:
       the Bayesian numbers are one cable handle, these are one dumbbell. The Bayesian curl is still a swap. */
    {name:'African curl',sets:2,reps:'10–12',rest:60,dp:true,hint:'Regular curl and hammer curl in one. Curl up palms up, turn your palms to face each other at the top and lower as a hammer curl. Next rep: curl up as a hammer, turn palms up at the top and lower palms up. Keep switching. Elbows stay at your sides. Log the weight of one dumbbell.'}]},
- {key:'lowerB',day:'Fri',name:'Lower B',about:'Shoulder press first, then legs and abs',ex:[
+ {key:'lowerB',day:'Fri',name:'Lower B',about:'Shoulders first, then legs and abs',ex:[
    {name:'DB shoulder press',label:'Dumbbell shoulder press',sets:2,reps:'6–8',rest:120,hint:'First lift of the day, so your shoulders are fresh. Two hard sets. Log the weight of one dumbbell.'},
+   /* Cable archer pull went in right after the shoulder press on Dec 2: rear delts, a pull after a press. */
+   {name:'Cable archer pull',sets:2,reps:'12–15',rest:60,dp:true,hint:'Single D-handle, pulley at shoulder height, one arm at a time. Face the pulley, turned slightly side-on, arm straight out holding the handle. Pull it straight back like drawing a bow, elbow high and out to the side, until your hand is by your shoulder. Squeeze the back of your shoulder a second, then let it back slowly. Go light, no twisting. Same reps on both arms. Log one handle’s weight.'},
    /* The cable lateral raise came off Friday on Nov 30. It's still a swap for the dumbbell lateral raise (Mon, Thu). */
    /* Barbell lunge replaced the Bulgarian split squat on Nov 26. It does not carry on from the split squat's numbers:
       those were one dumbbell, a lunge is the whole bar. The split squat is still a swap. */
@@ -556,7 +558,7 @@ var SWAPS={'Barbell row':['Chest-supported row','Seated cable row','One-arm DB r
  'Cable fly':['Chest fly machine','DB fly'],'Low-to-high cable fly':['Incline DB fly','Pec deck'],'Cable lateral raise':['DB lateral raise'],'DB lateral raise':['Cable lateral raise','Machine lateral raise'],'Barbell / EZ-bar curl':['DB curl','Cable curl'],'Romanian deadlift':['DB Romanian deadlift','Back extension'],'DB Romanian deadlift':['Romanian deadlift','Back extension'],
  'Leg press':['Hack squat','Goblet squat'],'Leg curl':['Seated leg curl','Lying leg curl'],'Standing calf raise':['Horizontal calf raise','Seated calf raise','Leg press calf raise'],'Hanging leg raise':['Captain’s chair knee raise'],'Decline sit-up':['Decline crunch','Decline reverse crunch','Ab machine crunch'],'Cable woodchop':['Pallof press','Decline oblique crunch'],'Hip abductor machine':['Cable hip abduction','Banded side steps'],
  'Cable crunch':['Ab machine crunch','Decline reverse crunch'],'Incline DB press':['Incline barbell press','Incline machine press'],'Lat pulldown':['Pull-ups'],'Close-grip seated cable row':['Chest-supported row','Seated cable row','One-arm DB row'],'Behind-the-body cable curl':['Incline DB curl','Drag curl'],'African curl':['Behind-the-body cable curl','Hammer curl','DB curl'],'Hip adductor machine':['Cable hip adduction'],
- 'Rear delt cable':['Reverse pec deck'],'Rope face pull':['Reverse pec deck','Rear delt cable'],'Reverse pec deck':['Rope face pull','Rear delt cable'],'Weighted dips':['Close-grip bench press','Machine dips'],'Incline DB curl':['Preacher curl'],'Bulgarian split squat (per leg)':['Walking lunge','Reverse lunge'],'Barbell lunge':['Bulgarian split squat (per leg)','Walking lunge','Reverse lunge'],
+ 'Rear delt cable':['Reverse pec deck'],'Cable archer pull':['Rope face pull','Reverse pec deck','Rear delt cable'],'Rope face pull':['Reverse pec deck','Rear delt cable'],'Reverse pec deck':['Rope face pull','Rear delt cable'],'Weighted dips':['Close-grip bench press','Machine dips'],'Incline DB curl':['Preacher curl'],'Bulgarian split squat (per leg)':['Walking lunge','Reverse lunge'],'Barbell lunge':['Bulgarian split squat (per leg)','Walking lunge','Reverse lunge'],
  'Hip thrust':['Glute bridge machine'],'Leg extension':['Sissy squat'],'Hammer curl':['Rope hammer curl'],'Tricep pushdown':['Overhead cable extension','Skull crushers'],'Overhead cable extension':['Skull crushers','DB overhead extension','Tricep pushdown'],'EZ-bar incline skull crusher':['Overhead cable extension','Skull crushers','DB overhead extension'],'DB shrug':['Barbell shrug','Trap bar shrug'],'Seated leg curl':['Lying leg curl'],'Seated calf raise':['Standing calf raise']};
 var START_W={'Barbell row':135,'Overhead press':65,'Romanian deadlift':135,'Leg press':180,'Leg curl':80,'Seated leg curl':80,'Lat pulldown':85,'Incline DB press':60,'Weighted dips':30,'Hip thrust':135,'Hammer curl':30,'Tricep pushdown':50,'Overhead cable extension':40,'EZ-bar incline skull crusher':50,'DB shrug':60,'Decline sit-up':10,'Hip abductor machine':90,'Hip adductor machine':90,'Behind-the-body cable curl':20,'Rear delt cable':120,'Rope face pull':50,'DB Romanian deadlift':75,'Cable lateral raise':20};
 var OLD_LOGS=[
@@ -588,7 +590,7 @@ function lbs(n){return Math.round(n).toLocaleString('en-CA')}
 var LS={bad:false,get:function(k,d){var v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){LS.keep(k,v);return d}},
  keep:function(k,v){if(v==null)return;LS.bad=true;try{if(localStorage.getItem(k+'.unreadable')==null)localStorage.setItem(k+'.unreadable',v);}catch(e){/* phone storage full: nothing more we can do here */}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 var K={drafts:P+'.drafts',sessions:P+'.sessions',bw:P+'.bw',checks:P+'.checks',seeded:P+'.seeded',hint:P+'.hideInstall'};
-var APP_VERSION='5.12 (Nov 30)';
+var APP_VERSION='5.13 (Dec 2)';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= targets ================= */
@@ -1202,7 +1204,7 @@ var MUSCLES=['Chest','Back','Shoulders','Biceps','Triceps','Legs','Calves','Abs'
 /* Which muscle an exercise counts for. Order matters: "leg curl" is legs, not biceps; "back extension" is back, not triceps. */
 var MUSCLE_RULES=[['Calves',/calf/i],['Abs',/crunch|sit-up|leg raise|knee raise|dragon|plank|rollout|woodchop|pallof/i],
   ['Legs',/leg curl|romanian|deadlift|hip thrust|abduct|adduct|squat|leg extension|leg press|lunge|glute|sissy/i],
-  ['Back',/back extension|hyperextension|shrug|row|pull-?up|pull ?down|lat /i],['Shoulders',/reverse pec|rear delt|face pull|lateral|shoulder press|overhead press/i],
+  ['Back',/back extension|hyperextension|shrug|row|pull-?up|pull ?down|lat /i],['Shoulders',/reverse pec|rear delt|face pull|archer|lateral|shoulder press|overhead press/i],
   ['Triceps',/tricep|skull|pushdown|extension/i],['Biceps',/curl/i],['Chest',/bench|fly|pec|dip|chest|press/i]];
 function muscleOf(name){for(var i=0;i<MUSCLE_RULES.length;i++)if(MUSCLE_RULES[i][1].test(name))return MUSCLE_RULES[i][0];return 'Other';}
 function canonName(n){return /^Bench press/.test(n)?'Bench press':/^Squat/.test(n)?'Squat':n;}

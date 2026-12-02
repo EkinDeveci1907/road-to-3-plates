@@ -133,7 +133,7 @@ def test_friday_has_no_cable_lateral_raise_and_typed_sets_are_kept(open_app):
 
     # Assert: gone from the plan, the typed set shows as an added exercise, and it is still a swap
     assert "Cable lateral raise" not in plan
-    assert plan[:2] == ["DB shoulder press", "Barbell lunge"]
+    assert plan[:3] == ["DB shoulder press", "Cable archer pull", "Barbell lunge"]
     assert "Cable lateral raise" in app.page.inner_text("#main")
     assert "Cable lateral raise" in app.call("swaps", "DB lateral raise")
     assert app.errors == []
