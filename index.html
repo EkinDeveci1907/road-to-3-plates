@@ -117,6 +117,12 @@ h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:
 .vid b{flex:1;font-weight:600;font-size:14px}
 .vid__s{font-size:13px;color:var(--tx3)}
 .hint{margin:10px 0 0;font-size:14px;color:var(--tx2)}
+.grip{margin:12px 0 0;padding:14px 12px 12px;border-radius:12px;background:var(--sf2)}
+.grip svg{display:block;width:100%;height:auto}
+.grip svg text{font:12px var(--f);fill:var(--tx2)}
+.grip svg text.h{font-weight:600;fill:var(--tx)}
+.grip ol{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--tx2)}
+.grip li+li{margin-top:4px}
 
 /* sets */
 .sethead,.set{display:grid;grid-template-columns:18px minmax(0,1.25fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
@@ -495,7 +501,7 @@ var WORKOUTS=[
     Sets: the big compound lifts get 2 hard sets of 6–8. Isolation and pump work gets 2–3 sets. Bench keeps
     4–5 sets, and the last bench set of every bench day is a wide-grip set: lighter, 10–12 reps. */
  {key:'upperA',day:'Mon',name:'Upper A',about:'Heavy bench day',ex:[
-   {name:'Bench press – top set',label:'Bench press',sub:'Top set',media:'Bench press',kind:'benchTop',rest:180,bar:true,hint:'New grip: set up like the old one (tip of your thumb at the edge of the knurling), then slide each hand out one finger-width. That is about 1.5× shoulder width, the strongest width for most people. Forearms straight up and down when the bar touches your chest. Thumbs wrapped, bar low in your palm, wrists straight. Stop with 1–2 reps left.'},
+   {name:'Bench press – top set',label:'Bench press',sub:'Top set',media:'Bench press',kind:'benchTop',rest:180,bar:true,hint:'New grip: one finger-width wider per hand than the old thumb-tip grip. Stop with 1–2 reps left.'},
    {name:'Bench press – back-off sets',label:'Bench press',sub:'Back-off sets',media:'Bench press',kind:'benchBack',rest:150,bar:true},
    {name:'Bench press – wide grip',label:'Bench press',sub:'Wide grip, last set',media:'Wide-grip bench',kind:'benchWide',rest:120,bar:true,hint:'Last bench set of the day. Hands wider than normal (middle fingers on the rings), lighter weight, 10–12 clean reps. Chest and shoulders, not triceps.'},
    {name:'Barbell row',sets:3,reps:'6–8',rest:150,hint:'Heavy and strict. Back feels off? Swap to a chest-supported row.'},
@@ -518,7 +524,7 @@ var WORKOUTS=[
    {name:'Decline sit-up',label:'Decline sit-up (plate behind head)',sets:2,reps:'10–15',rest:60,bw:true,dp:true,hint:'Hold the plate behind your head, elbows forward, chin slightly tucked. Your arms only hold the plate, never pull your head. Curl up one vertebra at a time and lower slowly. Log the plate’s weight.'},
    {name:'Cable crunch',sets:3,reps:'12–15',rest:60,hint:'V-bar. Round your back and crunch your ribs toward your hips.'}]},
  {key:'upperB',day:'Thu',name:'Upper B',about:'One heavy bench set, then volume',ex:[
-   {name:'Bench press – heavy set',label:'Bench press',sub:'Heavy set',media:'Bench press',kind:'benchHeavy',rest:180,bar:true,hint:'New grip: set up like the old one (tip of your thumb at the edge of the knurling), then slide each hand out one finger-width. That is about 1.5× shoulder width, the strongest width for most people. Forearms straight up and down when the bar touches your chest. Thumbs wrapped, bar low in your palm, wrists straight. Stop with 1–2 reps left.'},
+   {name:'Bench press – heavy set',label:'Bench press',sub:'Heavy set',media:'Bench press',kind:'benchHeavy',rest:180,bar:true,hint:'New grip: one finger-width wider per hand than the old thumb-tip grip. Stop with 1–2 reps left.'},
    {name:'Bench press – volume',label:'Bench press',sub:'Volume sets',media:'Bench press',kind:'benchVol',rest:150,bar:true,hint:'New grip (one finger-width wider per hand than the old thumb-tip grip), two hard sets of 6–8. Same weight both sets.'},
    {name:'Bench press – wide grip',label:'Bench press',sub:'Wide grip, last set',media:'Wide-grip bench',kind:'benchWide',rest:120,bar:true,hint:'Last bench set of the day. Hands wider than normal (middle fingers on the rings), lighter weight, 10–12 clean reps.'},
    {name:'Lat pulldown',sets:3,reps:'10–12',rest:105,hint:'Use the same machine every week (the black-room one) so the numbers line up.'},
@@ -888,6 +894,12 @@ function wl(w,bw){return w==null?(bw?'BW':'–'):bw?(w>0?'+'+w+'\u00a0lbs':'BW')
 function isBwName(n){return /pull-up|dip|leg raise|knee raise|sit-up/i.test(n)}
 function platesOf(w){var rem=(w-45)/2,out=[];if(rem<0)return [];[45,35,25,10,5,2.5].forEach(function(p){while(rem>=p-1e-9){out.push(p);rem-=p;}});return out;}
 function plateChips(w){var p=platesOf(w);if(!p.length)return '<div class="chips"><span class="chip chip--muted">Empty bar (45 lbs)</span></div>';return '<div class="chips" aria-label="'+p.join(', ')+' lb plates on each side">'+p.map(function(x){return '<span class="chip num">'+x+' lb</span>'}).join('')+'<span class="chip chip--muted">each side</span></div>';}
+/* The new bench grip, drawn on the right half of the bar, with the set-up steps. Shown on the first bench row of the day. */
+var GRIP_SVG='<svg viewBox="0 0 340 262" role="img" aria-label="Right half of the bar from above. Old grip: thumb tip where the knurling starts. New grip: the whole hand one finger-width further out, ending about one finger short of the ring."><defs><pattern id="gripkn" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8E8E98" stroke-width="1"/></pattern></defs><text class="h" x="32" y="16">Old grip</text><text x="162" y="30">thumb</text><line x1="20" y1="34" x2="20" y2="80" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="156" y1="34" x2="156" y2="80" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="283" y1="34" x2="283" y2="80" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><rect x="20" y="49" width="300" height="14" rx="2" fill="#2E2E34"/><rect x="156" y="49" width="124" height="14" fill="url(#gripkn)"/><rect x="286" y="49" width="34" height="14" fill="url(#gripkn)"/><line x1="158" y1="40" x2="194" y2="40" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="3 3"/><rect x="196" y="40" width="12" height="32" rx="5" fill="#52525B"/><rect x="210" y="40" width="12" height="32" rx="5" fill="#52525B"/><rect x="224" y="40" width="12" height="32" rx="5" fill="#52525B"/><rect x="238" y="40" width="12" height="32" rx="5" fill="#52525B"/><text x="223" y="92" text-anchor="middle">index to pinky</text><text class="h" x="32" y="130">New grip</text><text x="170" y="144">one finger wider</text><line x1="20" y1="152" x2="20" y2="228" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="156" y1="152" x2="156" y2="228" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="283" y1="152" x2="283" y2="228" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><rect x="20" y="163" width="300" height="14" rx="2" fill="#2E2E34"/><rect x="156" y="163" width="124" height="14" fill="url(#gripkn)"/><rect x="286" y="163" width="34" height="14" fill="url(#gripkn)"/><rect x="196" y="154" width="12" height="32" rx="5" fill="none" stroke="#A1A1AA" stroke-width="1" stroke-dasharray="3 3"/><rect x="210" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><rect x="224" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><rect x="238" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><rect x="252" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><text x="20" y="246">centre</text><text x="156" y="246" text-anchor="middle">knurling starts</text><text x="283" y="246" text-anchor="middle">ring</text></svg>';
+function gripBlock(rex){
+  if(rex.swapped||(rex.kind!=='benchTop'&&rex.kind!=='benchHeavy'))return '';
+  return '<figure class="grip">'+GRIP_SVG+'<ol><li>Grip the bar the old way: thumb tips where the knurling (the rough part) starts.</li><li>Slide each hand out one finger-width. Your index finger sits where your middle finger was.</li><li>Wrap your thumbs around the bar.</li><li>Your pinky should end about one finger short of the ring. On or past the ring is too wide.</li><li>Check: when the bar touches your chest, your forearms point straight up.</li></ol></figure>';
+}
 function mediaBlock(rex){
   var m=MEDIA[rex.media]||MEDIA[rex.base];
   if(!m) return '';
@@ -989,6 +1001,7 @@ function renderToday(){
     var body='';
     if(rex.w)body+='<p class="tgt"><span class="sr">Target: '+esc(rex.target)+'</span><span class="w num" aria-hidden="true">'+rex.w+'<small>lbs</small></span><span class="x" aria-hidden="true">× '+esc(rex.reps)+' · '+(rex.sets===1?'1 heavy set':rex.sets+' sets')+(rex.easy?' · easy':'')+'</span></p>'+(rex.bar?plateChips(rex.w):'');
     if(rex.hint)body+='<p class="hint">'+esc(rex.hint)+'</p>';
+    body+=gripBlock(rex);
     h+='<div class="ex__body" id="exb-'+i+'"><div><div class="ex__inner">'+body+lastBlock(rex,d.date)+setRows(rex,e,d.date,i)+'</div></div></div></li>';});
   h+='<li class="ex add-row">'+(S.addOpen?'<label class="flabel" for="addIn">Add an exercise to today</label><div class="inline" style="margin:0 0 12px"><input class="field" id="addIn" placeholder="e.g. Chest fly machine" autocomplete="off"><button type="button" class="btn" data-act="addgo">Add</button></div>':'<button type="button" class="link" data-act="addopen" style="min-height:52px">+ Add exercise</button>')+'</li></ul>';
   h+='<label class="dateline">Logging this for <input type="date" data-f="date" max="'+todayStr()+'" value="'+esc(d.date)+'"></label></div>';

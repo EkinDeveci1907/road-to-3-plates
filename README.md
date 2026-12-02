@@ -17,6 +17,7 @@ Bench keeps 4–5 sets: Monday top set + 3 back-off sets + 1 wide-grip set; Thur
 The wide-grip set is always the last bench set: lighter, 10–12 reps.
 
 Bench grip (since Dec 2, v5.14): one finger-width wider per hand than the old grip (thumb tip at the edge of the knurling), about 1.5× shoulder width.
+The first bench row of each bench day shows a drawing of the old and new hand position on the bar, with the set-up steps under it (`gripBlock`).
 In my copy the bench restarted lighter on that grip: top/heavy set from 225 for 4–5 reps, back-off and volume sets from 205. Bench logs from before Dec 2 no longer set those targets (`CFG.grip`). Friends' copies only get the new grip cue, their numbers carry on.
 
 Order rules: the day's big lift first, then push and pull take turns so nothing is already burnt out before its next hard lift,
