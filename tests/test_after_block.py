@@ -122,18 +122,17 @@ def test_no_rest_timer_after_the_last_set_of_the_workout(open_app):
 
 
 @pytest.mark.system
-def test_friday_has_no_cable_lateral_raise_and_typed_sets_are_kept(open_app):
-    # Arrange: a Friday workout in progress from before the update, with a cable lateral raise set typed in
+def test_sets_typed_for_an_exercise_the_new_plan_dropped_are_kept(open_app):
+    # Arrange: a Friday workout in progress from before the update, with a shoulder press set typed in
     draft = {"lowerB": {"date": "2026-12-04", "created": "2026-12-04", "startedAt": 1, "swap": {}, "extra": [],
-                        "ex": {"Cable lateral raise": {"sets": [{"w": "15", "r": "12", "done": True}], "note": ""}}}}
+                        "ex": {"DB shoulder press": {"sets": [{"w": "70", "r": "6", "done": True}], "note": ""}}}}
 
     # Act
     app = open_app("eko", sessions=[], today="2026-12-04", storage={"drafts": draft})
     plan = app.page.evaluate("() => window.__r3p.workout('lowerB').ex.map(x => x.name)")
 
-    # Assert: gone from the plan, the typed set shows as an added exercise, and it is still a swap
-    assert "Cable lateral raise" not in plan
-    assert plan[:3] == ["DB shoulder press", "Cable archer pull", "Barbell lunge"]
-    assert "Cable lateral raise" in app.page.inner_text("#main")
-    assert "Cable lateral raise" in app.call("swaps", "DB lateral raise")
+    # Assert: gone from the plan, but the typed set still shows as an added exercise
+    assert "DB shoulder press" not in plan
+    assert plan[:2] == ["Barbell lunge", "Hip thrust"]
+    assert "DB shoulder press" in app.page.inner_text("#main")
     assert app.errors == []

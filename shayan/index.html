@@ -117,6 +117,10 @@ h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:
 .vid b{flex:1;font-weight:600;font-size:14px}
 .vid__s{font-size:13px;color:var(--tx3)}
 .hint{margin:10px 0 0;font-size:14px;color:var(--tx2)}
+.rpe{display:flex;gap:4px;align-items:center;margin:6px 0 4px 26px}
+.rpe span{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--tx3);margin-right:2px}
+.rpe button{flex:1;min-width:0;height:34px;padding:0;border:0;border-radius:9px;background:var(--sf2);color:var(--tx2);font:600 12.5px var(--f)}
+.rpe button[aria-pressed="true"]{background:var(--ac);color:var(--ac-tx)}
 .grip{margin:12px 0 0;padding:14px 12px 12px;border-radius:12px;background:var(--sf2)}
 .grip svg{display:block;width:100%;height:auto}
 .grip svg text{font:12px var(--f);fill:var(--tx2)}
@@ -490,69 +494,52 @@ var BENCH_TOP=(CFG.seed&&!(PROF&&PROF.start))?block(B0,[null,0,5,10,15,20,25,30,
                       :block(B0,[0,5,10,15,20,25,30,35,'DL',40,45],['5','5','5','5','4–5','4–5','4','4','DL','3–4','3']);
 var SQUAT_TOP=block(S0,[0,5,10,15,20,25,30,35,'DL',40,45],['5','5','5','5','4–5','4–5','4','4','DL','3–4','3']);
 var WORKOUTS=[
- /* Order: the day's big lift first. After it, push and pull take turns (press, then a row or pulldown, then
-    the next press) so each muscle gets a breather before its next hard lift. Isolation and arms go last,
-    biceps and triceps alternating. Shoulder press lives at the start of Friday: after 5 bench sets on Monday
-    the shoulders were done before it. Back extensions sit on Friday so Wednesday's lower back only does
-    squats and RDLs.
-    Sets: the big compound lifts get 2 hard sets of 6–8. Isolation and pump work gets 2–3 sets. Bench keeps
-    4–5 sets, and the last bench set of every bench day is a wide-grip set: lighter, 10–12 reps. */
- {key:'upperA',day:'Mon',name:'Upper A',about:'Heavy bench day',ex:[
-   {name:'Bench press – top set',label:'Bench press',sub:'Top set',media:'Bench press',kind:'benchTop',rest:180,bar:true,hint:'New grip: one finger-width wider per hand than the old thumb-tip grip. Stop with 1–2 reps left.'},
-   {name:'Bench press – back-off sets',label:'Bench press',sub:'Back-off sets',media:'Bench press',kind:'benchBack',rest:150,bar:true},
-   {name:'Bench press – wide grip',label:'Bench press',sub:'Wide grip, last set',media:'Wide-grip bench',kind:'benchWide',rest:120,bar:true,hint:'Last bench set of the day. Hands wider than normal (middle fingers on the rings), lighter weight, 10–12 clean reps. Chest and shoulders, not triceps.'},
-   {name:'Barbell row',sets:3,reps:'6–8',rest:150,hint:'Heavy and strict. Back feels off? Swap to a chest-supported row.'},
-   {name:'Cable fly',sets:2,reps:'12–15',rest:75},
-   {name:'Pull-ups',sets:3,reps:'6–10',rest:120,bw:true,hint:'Add weight once you get 3 × 10.'},
-   {name:'DB lateral raise',label:'Dumbbell lateral raise',sets:3,reps:'10–15',rest:60,dp:true,hint:'Log the weight of one dumbbell. Strict: no swinging, raise to shoulder height, 2 seconds down. Use the same weight on every set.'},
-   {name:'Reverse pec deck',sets:2,reps:'12–15',rest:60,hint:'Rear delts. Face the pad, arms almost straight, sweep the handles back and squeeze a second. Light, no swinging.',dp:true},
-   {name:'Barbell / EZ-bar curl',label:'EZ-bar curl',sets:3,reps:'8–10',rest:75,hint:'Hands about shoulder width or slightly inside.',dp:true},
-   {name:'Overhead cable extension',label:'Overhead rope extension',sets:2,reps:'10–12',rest:75,hint:'Rope on the low pulley. Face away, arms overhead, elbows pointing forward and close to your head. Let the rope go deep behind your head, then lock out. Long head of the tricep.',dp:true},
-   {name:'Behind-the-body cable curl',label:'Bayesian cable curl',sets:2,reps:'10–12',rest:60,hint:'Single D-handle, one arm at a time. Low pulley, step forward so your arm hangs behind you. Palm up the whole set, upper arm stays behind you. Go light.',dp:true},
-   {name:'Tricep pushdown',sets:2,reps:'10–12',rest:60,hint:'Elbows pinned to your sides. Lock out hard at the bottom.',dp:true}]},
- {key:'lowerA',day:'Wed',name:'Lower A',about:'Heavy squat day, plus abs',ex:[
-   {name:'Squat – top set',label:'Squat',sub:'Top set',media:'Squat',kind:'squatTop',rest:180,bar:true},
-   {name:'Squat – back-off sets',label:'Squat',sub:'Back-off sets',media:'Squat',kind:'squatBack',rest:150,bar:true},
-   {name:'Romanian deadlift',label:'Barbell Romanian deadlift',sets:2,reps:'6–8',rest:120,hint:'Barbell with straps. Two hard sets. Hips back, the bar slides down your thighs, stop when the hamstrings stretch (around the knees), back flat, then squeeze your glutes to stand.'},
-   {name:'Leg extension',sets:3,reps:'12–15',rest:60},
-   {name:'Seated leg curl',sets:3,reps:'10–12',rest:75},
-   {name:'Hip abductor machine',label:'Hip abductor (spread)',sets:3,reps:'12–15',rest:60,hint:'Lean slightly forward, push the pads out as wide as you can, pause a second at the top. Side glutes.'},
-   {name:'Seated calf raise',sets:3,reps:'12–15',rest:60,hint:'Full stretch at the bottom, pause a second at the top.'},
-   {name:'Decline sit-up',label:'Decline sit-up (plate behind head)',sets:2,reps:'10–15',rest:60,bw:true,dp:true,hint:'Hold the plate behind your head, elbows forward, chin slightly tucked. Your arms only hold the plate, never pull your head. Curl up one vertebra at a time and lower slowly. Log the plate’s weight.'},
-   {name:'Cable crunch',sets:3,reps:'12–15',rest:60,hint:'V-bar. Round your back and crunch your ribs toward your hips.'}]},
- {key:'upperB',day:'Thu',name:'Upper B',about:'One heavy bench set, then volume',ex:[
-   {name:'Bench press – heavy set',label:'Bench press',sub:'Heavy set',media:'Bench press',kind:'benchHeavy',rest:180,bar:true,hint:'New grip: one finger-width wider per hand than the old thumb-tip grip. Stop with 1–2 reps left.'},
-   {name:'Bench press – volume',label:'Bench press',sub:'Volume sets',media:'Bench press',kind:'benchVol',rest:150,bar:true,hint:'New grip (one finger-width wider per hand than the old thumb-tip grip), two hard sets of 6–8. Same weight both sets.'},
-   {name:'Bench press – wide grip',label:'Bench press',sub:'Wide grip, last set',media:'Wide-grip bench',kind:'benchWide',rest:120,bar:true,hint:'Last bench set of the day. Hands wider than normal (middle fingers on the rings), lighter weight, 10–12 clean reps.'},
-   {name:'Lat pulldown',sets:3,reps:'10–12',rest:105,hint:'Use the same machine every week (the black-room one) so the numbers line up.'},
-   {name:'Incline DB press',sets:2,reps:'6–8',rest:120,hint:'Two hard sets. Log the weight of one dumbbell.'},
-   {name:'Close-grip seated cable row',sets:2,reps:'8–10',rest:105,hint:'V-handle, elbows tucked tight to your sides. Pull to your stomach, squeeze, control it back.'},
-   {name:'Weighted dips',sets:2,reps:'6–8',rest:105,bw:true,hint:'Two hard sets, add weight when you get 2 × 8. No dip belt yet? Squeeze a dumbbell between your feet and log its weight.'},
-   {name:'Low-to-high cable fly',sets:2,reps:'12–15',rest:60,dp:true,hint:'D-handles on the lowest pulleys. Step forward, slight bend in the elbows, and sweep your hands up and together to chest height like you’re hugging a tree. Squeeze a second at the top. Upper chest. Log one side’s weight.'},
-   {name:'DB lateral raise',label:'Dumbbell lateral raise',sets:3,reps:'10–15',rest:60,dp:true,hint:'Log the weight of one dumbbell. Strict: no swinging, raise to shoulder height, 2 seconds down. Use the same weight on every set.'},
-   {name:'Rope face pull',label:'Face pull (rope)',sets:3,reps:'12–15',rest:60,hint:'Long rope, pulley at head height. Pull to your face, hands apart past your ears, pause. Rear delts and upper back.',dp:true},
-   {name:'Incline DB curl',sets:2,reps:'8–10',rest:60,dp:true},
-   {name:'EZ-bar incline skull crusher',sets:2,reps:'8–10',rest:75,hint:'Incline bench, EZ bar. Lower it behind your head with elbows pointing up, feel the stretch, then lock out.',dp:true},
-   /* African curl replaced Thursday's Bayesian curl on Nov 26. Monday keeps the Bayesian curl. It starts its own history:
-      the Bayesian numbers are one cable handle, these are one dumbbell. The Bayesian curl is still a swap. */
-   {name:'African curl',sets:2,reps:'10–12',rest:60,dp:true,hint:'Regular curl and hammer curl in one. Curl up palms up, turn your palms to face each other at the top and lower as a hammer curl. Next rep: curl up as a hammer, turn palms up at the top and lower palms up. Keep switching. Elbows stay at your sides. Log the weight of one dumbbell.'}]},
- {key:'lowerB',day:'Fri',name:'Lower B',about:'Shoulders first, then legs and abs',ex:[
-   {name:'DB shoulder press',label:'Dumbbell shoulder press',sets:2,reps:'6–8',rest:120,hint:'First lift of the day, so your shoulders are fresh. Two hard sets. Log the weight of one dumbbell.'},
-   /* Cable archer pull went in right after the shoulder press on Dec 2: rear delts, a pull after a press. */
-   {name:'Cable archer pull',sets:2,reps:'12–15',rest:60,dp:true,hint:'Single D-handle, pulley at shoulder height, one arm at a time. Face the pulley, turned slightly side-on, arm straight out holding the handle. Pull it straight back like drawing a bow, elbow high and out to the side, until your hand is by your shoulder. Squeeze the back of your shoulder a second, then let it back slowly. Go light, no twisting. Same reps on both arms. Log one handle’s weight.'},
-   /* The cable lateral raise came off Friday on Nov 30. It's still a swap for the dumbbell lateral raise (Mon, Thu). */
-   /* Barbell lunge replaced the Bulgarian split squat on Nov 26. It does not carry on from the split squat's numbers:
-      those were one dumbbell, a lunge is the whole bar. The split squat is still a swap. */
-   {name:'Barbell lunge',sets:2,reps:'8–10',rest:120,hint:'Bar on your upper back like a squat. Two hard sets, 8–10 steps per leg. Log the whole bar. First time, start light (the empty bar is fine); after that it goes up 5 lbs a week.'},
-   {name:'Hip thrust',sets:2,reps:'6–8',rest:120,hint:'Two hard sets. Squeeze at the top for a second.'},
-   {name:'Leg extension',sets:3,reps:'12–15',rest:60},
-   {name:'Seated leg curl',sets:3,reps:'10–12',rest:60},
-   {name:'Hip adductor machine',label:'Hip adductor (squeeze)',sets:3,reps:'12–15',rest:60,hint:'Same machine as Wednesday’s, pads moved to the inside of your knees. Squeeze your legs together, pause, let them open back slowly. Inner thigh.'},
-   {name:'Seated calf raise',sets:3,reps:'12–15',rest:60},
-   {name:'DB shrug',label:'Dumbbell shrug',sets:2,reps:'12–15',rest:60,hint:'Log the weight of one dumbbell. Straight up, hold a second at the top.'},
-   {name:'Back extension (hyperextension)',label:'Back extension',sets:2,reps:'12–15',rest:60,bw:true,hint:'Hold a plate to your chest and log its weight (0 is bodyweight). Moved here from Wednesday so your lower back isn’t already done from squats and RDLs.'},
-   {name:'Decline sit-up',label:'Decline sit-up (plate behind head)',sets:2,reps:'10–15',rest:60,bw:true,dp:true,hint:'Hold the plate behind your head, elbows forward, chin slightly tucked. Your arms only hold the plate, never pull your head. Curl up one vertebra at a time and lower slowly. Log the plate’s weight.'},
-   {name:'Cable crunch',sets:3,reps:'12–15',rest:60,hint:'V-bar. Round your back and crunch your ribs toward your hips.'}]}
+ /* Plan 6 (Dec 2): rebuilt from the research audit.
+    Bench twice a week on the new grip: Monday is the heavy day (one paused top set of 3 at RPE 8, then paused
+    back-off sets), Thursday is the volume day (4 x 6) followed by close-grip bench for triceps and lockout.
+    The wide-grip finisher is gone: the new grip already sits in that range, so it only added tired sets.
+    Side delts get 3 sets on every training day (12 a week). One fly, two curls and two triceps moves instead of
+    two, four and four. Shoulder press, dips, shrugs, back extensions, decline sit-ups and the abductor came out.
+    Every row has a target effort: RPE (10 = nothing left, 8 = 2 reps left) on the big lifts, reps left on the rest.
+    rir is that target as a number; the RPE calculator uses it to work out a starting weight from old logs. */
+ {key:'upperA',day:'Mon',name:'Upper A',about:'Heavy bench day, back and side delts',ex:[
+   {name:'Bench press – top set',label:'Bench press',sub:'Top set, paused',media:'Bench press',kind:'benchTop',rest:270,bar:true,hint:'New grip: one finger-width wider per hand than the old thumb-tip grip. Hold the bar still on your chest for one second, then press. 3 reps that feel like RPE 8, meaning you could have done 2 more. Tap the RPE you felt after the set.'},
+   {name:'Bench press – back-off sets',label:'Bench press',sub:'Paused back-off sets',media:'Bench press',kind:'benchBack',rest:210,bar:true,hint:'Same grip, one-second pause on your chest every rep. Each set should end with 2–3 reps left. Tap the RPE you felt.'},
+   {name:'Pull-ups',label:'Weighted pull-ups',sets:3,reps:'6–8',rest:150,bw:true,rpe:'RPE 8',rir:2,hint:'Full hang at the bottom, chin over the bar. Stop every set with 2 reps left.'},
+   {name:'Incline DB press',label:'Incline dumbbell press',sets:3,reps:'8–10',rest:150,rpe:'1–2 reps left',rir:1.5,hint:'Bench at 30 degrees (a low incline). Upper chest. Log the weight of one dumbbell.'},
+   {name:'Chest-supported / machine row',label:'Chest-supported row',sets:3,reps:'8–10',rest:120,rpe:'1–2 reps left',rir:1.5,hint:'Chest on the pad so your lower back gets a rest. Pull, squeeze your shoulder blades together for a second, lower slowly. Straps are fine.'},
+   {name:'DB lateral raise',label:'Dumbbell lateral raise',sets:3,reps:'12–15',rest:60,rpe:'0–1 reps left',rir:0.5,hint:'Strict: no swing, raise to shoulder height, 2 seconds down. Same weight on every set; if you have to drop the weight it was too heavy. The last set can go to failure. Log one dumbbell.'},
+   {name:'Reverse pec deck',sets:2,reps:'12–15',rest:60,rpe:'0–1 reps left',rir:0.5,hint:'Rear delts. Face the pad, arms almost straight, sweep the handles back and squeeze a second. No swinging.'},
+   {name:'Overhead cable extension',label:'Overhead rope extension',sets:3,reps:'8–12',rest:75,rpe:'1 rep left',rir:1,hint:'Rope on the low pulley. Face away, arms overhead, elbows pointing forward and close to your head. Let the rope go deep behind your head, then lock out. Long head of the tricep.'},
+   {name:'Incline DB curl',label:'Incline dumbbell curl',sets:3,reps:'8–12',rest:75,rpe:'1 rep left',rir:1,hint:'Lie back on the incline with your arms hanging straight down. Curl without letting your elbows drift forward. Log one dumbbell.'}]},
+ {key:'lowerA',day:'Wed',name:'Lower A',about:'Heavy squat day',ex:[
+   {name:'Squat – top set',label:'Squat',sub:'Top set',media:'Squat',kind:'squatTop',rest:240,bar:true,hint:'One set of 4 at RPE 8, meaning 2 reps left. Tap the RPE you felt after the set.'},
+   {name:'Squat – back-off sets',label:'Squat',sub:'Back-off sets',media:'Squat',kind:'squatBack',rest:180,bar:true,hint:'Each set should end with about 3 reps left. Tap the RPE you felt.'},
+   {name:'Romanian deadlift',label:'Barbell Romanian deadlift',sets:3,reps:'6–8',rest:150,rpe:'2 reps left',rir:2,hint:'Barbell with straps. Hips back, the bar slides down your thighs, stop when the hamstrings stretch (around the knees), back flat, then squeeze your glutes to stand.'},
+   {name:'Seated leg curl',sets:3,reps:'8–12',rest:75,rpe:'1 rep left',rir:1},
+   {name:'Leg extension',sets:2,reps:'10–12',rest:75,rpe:'1 rep left',rir:1},
+   {name:'Seated calf raise',sets:3,reps:'10–15',rest:60,rpe:'1 rep left',rir:1,hint:'Hold the stretch at the bottom for 2 seconds on every rep, pause a second at the top.'},
+   {name:'Cable lateral raise',sets:3,reps:'12–20',rest:60,rpe:'0–1 reps left',rir:0.5,hint:'Handle on the lowest pulley, one arm at a time, the cable running behind you. Raise out to the side to shoulder height, lower slowly. Log one handle.'},
+   {name:'Cable crunch',sets:3,reps:'10–15',rest:60,rpe:'1 rep left',rir:1,hint:'V-bar. Round your back and crunch your ribs toward your hips. Use the same cable machine and the same weight every week until 15 reps is easy.'}]},
+ {key:'upperB',day:'Thu',name:'Upper B',about:'Bench volume, close grip, chest and arms',ex:[
+   {name:'Bench press – volume',label:'Bench press',sub:'Volume sets',media:'Bench press',kind:'benchVol',rest:210,bar:true,hint:'New grip, touch and go (no pause). Every set should end with 2–3 reps left. Same weight on all four sets. Tap the RPE you felt.'},
+   {name:'Close-grip bench press',label:'Close-grip bench',sets:3,reps:'6–8',rest:180,rpe:'RPE 7–8',rir:2.5,hint:'Index fingers right where the knurling starts, about shoulder width. Elbows a little more tucked, bar touches slightly lower on your chest. Triceps and lockout. Log the whole bar.'},
+   {name:'Lat pulldown',sets:3,reps:'8–12',rest:120,rpe:'1–2 reps left',rir:1.5,hint:'Grip just outside shoulder width. Let your arms go all the way up for a full stretch on every rep. Same machine every week (the black-room one) so the numbers line up.'},
+   {name:'Close-grip seated cable row',sets:2,reps:'10–12',rest:105,rpe:'1 rep left',rir:1,hint:'V-handle, elbows tucked tight to your sides. Pull to your stomach, squeeze, control it back.'},
+   {name:'Cable fly',sets:3,reps:'10–15',rest:75,rpe:'0–1 reps left',rir:0.5,hint:'Let your hands go back until you feel a deep stretch across your chest, hold it a second, then bring them together. Use a weight you can control in the stretch.'},
+   {name:'DB lateral raise',label:'Dumbbell lateral raise',sets:3,reps:'12–15',rest:60,rpe:'0–1 reps left',rir:0.5,hint:'Strict: no swing, raise to shoulder height, 2 seconds down. Same weight on every set; if you have to drop the weight it was too heavy. The last set can go to failure. Log one dumbbell.'},
+   {name:'EZ-bar incline skull crusher',sets:3,reps:'8–12',rest:75,rpe:'1 rep left',rir:1,hint:'Incline bench, EZ bar. Lower it behind your head with elbows pointing up, feel the stretch, then lock out.'},
+   {name:'Barbell / EZ-bar curl',label:'EZ-bar curl',sets:3,reps:'8–10',rest:75,rpe:'1 rep left',rir:1,hint:'Hands about shoulder width. No swinging: if you can’t get 8 strict reps, the bar is too heavy.'}]},
+ {key:'lowerB',day:'Fri',name:'Lower B',about:'Legs, then lats, side delts and arms',ex:[
+   {name:'Barbell lunge',sets:3,reps:'8',rest:150,rpe:'2 reps left',rir:2,hint:'Bar on your upper back like a squat. 8 steps per leg. Log the whole bar.'},
+   {name:'Hip thrust',sets:2,reps:'8–10',rest:150,rpe:'RPE 8',rir:2,hint:'Squeeze at the top for a second. Stop with 2 reps left.'},
+   {name:'Seated leg curl',sets:3,reps:'8–12',rest:75,rpe:'1 rep left',rir:1},
+   {name:'Leg extension',sets:3,reps:'10–12',rest:75,rpe:'0–1 reps left',rir:0.5},
+   {name:'Single-arm lat pulldown',media:'Lat pulldown',sets:2,reps:'10–12',rest:75,rpe:'1 rep left',rir:1,hint:'One D-handle on the high pulley, one arm at a time. Let the arm go all the way up for a full stretch, then pull your elbow down to your side. Lat width. Same reps on both arms. Log one handle.'},
+   {name:'Cable lateral raise',sets:3,reps:'12–20',rest:60,rpe:'0–1 reps left',rir:0.5,hint:'Handle on the lowest pulley, one arm at a time, the cable running behind you. Raise out to the side to shoulder height, lower slowly. Log one handle.'},
+   {name:'Rope face pull',label:'Face pull (rope)',sets:2,reps:'12–15',rest:60,rpe:'1 rep left',rir:1,hint:'Long rope, pulley at head height. Pull to your face, hands apart past your ears, pause. Rear delts and upper back.'},
+   {name:'Hammer curl',label:'Dumbbell hammer curl',sets:2,reps:'10–12',rest:60,rpe:'1 rep left',rir:1,hint:'Palms facing each other the whole rep, elbows at your sides, no swing. Forearms and the outside of the arm. Log one dumbbell.'},
+   {name:'Cable crunch',sets:2,reps:'10–15',rest:60,rpe:'1 rep left',rir:1,hint:'V-bar. Round your back and crunch your ribs toward your hips. Same machine and weight as Wednesday.'}]}
 ];
 var SCHED={1:'upperA',3:'lowerA',4:'upperB',5:'lowerB'},CODE={upperA:'Up A',lowerA:'Lo A',upperB:'Up B',lowerB:'Lo B'},DAYNAME={Mon:'Monday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday'};
 /* The seven days across the top of Today, Monday first. Tue, Sat and Sun are rest days. */
@@ -560,12 +547,12 @@ var DAYS=[1,2,3,4,5,6,0],DSHORT={0:'Sun',1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri'
 var ALIASES={'Bench press – top set':['Bench press'],'Bench press – heavy set':['Bench press'],'DB shoulder press':['Shoulder press'],'Bench press – back-off sets':['Bench press'],'Bench press – volume':['Bench press'],'Squat – top set':['Squat'],'Squat – back-off sets':['Squat'],
  'Lat pulldown':['Lat pull down'],'Seated leg curl':['Leg curl'],'Leg curl':['Seated leg curl'],'Weighted dips':['Dips'],'Leg press':['Leg press / Bulgarian split squat'],
  'Barbell / EZ-bar curl':['Barbell curl'],'Close-grip seated cable row':['Chest-supported / machine row','Machine row','Seated cable row'],'Standing calf raise':['Calf raises'],'Chest fly machine':['Cable fly'],'Cable fly':['Chest fly machine'],'Back extension (hyperextension)':['Back extension']};
-var SWAPS={'Barbell row':['Chest-supported row','Seated cable row','One-arm DB row'],'Overhead press':['DB shoulder press','Machine shoulder press'],'DB shoulder press':['Machine shoulder press','Overhead press'],'Pull-ups':['Lat pulldown','Assisted pull-ups'],
+var SWAPS={'Chest-supported / machine row':['Barbell row','Seated cable row','One-arm DB row'],'Close-grip bench press':['Weighted dips','Skull crushers'],'Single-arm lat pulldown':['Lat pulldown','Cable archer pull'],'Barbell row':['Chest-supported row','Seated cable row','One-arm DB row'],'Overhead press':['DB shoulder press','Machine shoulder press'],'DB shoulder press':['Machine shoulder press','Overhead press'],'Pull-ups':['Lat pulldown','Assisted pull-ups'],
  'Cable fly':['Chest fly machine','DB fly'],'Low-to-high cable fly':['Incline DB fly','Pec deck'],'Cable lateral raise':['DB lateral raise'],'DB lateral raise':['Cable lateral raise','Machine lateral raise'],'Barbell / EZ-bar curl':['DB curl','Cable curl'],'Romanian deadlift':['DB Romanian deadlift','Back extension'],'DB Romanian deadlift':['Romanian deadlift','Back extension'],
  'Leg press':['Hack squat','Goblet squat'],'Leg curl':['Seated leg curl','Lying leg curl'],'Standing calf raise':['Horizontal calf raise','Seated calf raise','Leg press calf raise'],'Hanging leg raise':['Captain’s chair knee raise'],'Decline sit-up':['Decline crunch','Decline reverse crunch','Ab machine crunch'],'Cable woodchop':['Pallof press','Decline oblique crunch'],'Hip abductor machine':['Cable hip abduction','Banded side steps'],
  'Cable crunch':['Ab machine crunch','Decline reverse crunch'],'Incline DB press':['Incline barbell press','Incline machine press'],'Lat pulldown':['Pull-ups'],'Close-grip seated cable row':['Chest-supported row','Seated cable row','One-arm DB row'],'Behind-the-body cable curl':['Incline DB curl','Drag curl'],'African curl':['Behind-the-body cable curl','Hammer curl','DB curl'],'Hip adductor machine':['Cable hip adduction'],
  'Rear delt cable':['Reverse pec deck'],'Cable archer pull':['Rope face pull','Reverse pec deck','Rear delt cable'],'Rope face pull':['Reverse pec deck','Rear delt cable'],'Reverse pec deck':['Rope face pull','Rear delt cable'],'Weighted dips':['Close-grip bench press','Machine dips'],'Incline DB curl':['Preacher curl'],'Bulgarian split squat (per leg)':['Walking lunge','Reverse lunge'],'Barbell lunge':['Bulgarian split squat (per leg)','Walking lunge','Reverse lunge'],
- 'Hip thrust':['Glute bridge machine'],'Leg extension':['Sissy squat'],'Hammer curl':['Rope hammer curl'],'Tricep pushdown':['Overhead cable extension','Skull crushers'],'Overhead cable extension':['Skull crushers','DB overhead extension','Tricep pushdown'],'EZ-bar incline skull crusher':['Overhead cable extension','Skull crushers','DB overhead extension'],'DB shrug':['Barbell shrug','Trap bar shrug'],'Seated leg curl':['Lying leg curl'],'Seated calf raise':['Standing calf raise']};
+ 'Hip thrust':['Glute bridge machine'],'Leg extension':['Sissy squat'],'Hammer curl':['Rope hammer curl','African curl'],'Tricep pushdown':['Overhead cable extension','Skull crushers'],'Overhead cable extension':['Skull crushers','DB overhead extension','Tricep pushdown'],'EZ-bar incline skull crusher':['Overhead cable extension','Skull crushers','DB overhead extension'],'DB shrug':['Barbell shrug','Trap bar shrug'],'Seated leg curl':['Lying leg curl'],'Seated calf raise':['Standing calf raise']};
 var START_W={};
 var OLD_LOGS=[];
 
@@ -589,7 +576,7 @@ function lbs(n){return Math.round(n).toLocaleString('en-CA')}
 var LS={bad:false,get:function(k,d){var v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){LS.keep(k,v);return d}},
  keep:function(k,v){if(v==null)return;LS.bad=true;try{if(localStorage.getItem(k+'.unreadable')==null)localStorage.setItem(k+'.unreadable',v);}catch(e){/* phone storage full: nothing more we can do here */}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 var K={drafts:P+'.drafts',sessions:P+'.sessions',bw:P+'.bw',checks:P+'.checks',seeded:P+'.seeded',hint:P+'.hideInstall'};
-var APP_VERSION='5.14 (Dec 2)';
+var APP_VERSION='6.0 (Dec 2)';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= targets ================= */
@@ -643,122 +630,154 @@ function plusFive(last,wi){
   if(weekIndex(last.date)===wi)return last.w;
   return last.w+5;
 }
-function offDay(last){return last.skip?' Your '+fmt(last.skip)+' sets (2 reps or fewer) don’t count.':'';}
-function whyText(last,w,bw){
-  var did=(bw?wl(last.w,true):last.w+' lbs')+' × '+last.r+' on '+fmt(last.date);
-  return 'Last time '+did+'. '+(w===last.w?'You already went up this week, so same weight.':'Up 5 lbs this week.')+offDay(last);
-}
 function sinceReset(){return PROF&&PROF.setAt?PROF.setAt:'';}
-/* Bench only: the later of the Settings reset and the new-grip restart (CFG.grip, if this build has one). */
-/* A day before the restart still gets its targets from the old logs, so past days read the way they did. */
-function benchSince(before){var s=sinceReset(),g=CFG.grip;return g&&g.since>s&&(!before||before>g.since)?g.since:s;}
-function gripStart(before){var g=CFG.grip;return g&&benchSince(before)===g.since?g:null;}
-var GRIP_NOTE='New grip restart: about 85% of your max, so it should feel easy. Leave 2 reps in the tank.';
-
-/* Heavy bench days: Monday's top set and Thursday's heavy set are one chain. Each one is 5 lbs more than
-   the last heavy bench you did, whichever day it was (210 Thu -> 215 Mon -> 220 Thu ...).
-   Squat has one heavy day a week, so its top set goes up 5 lbs a week. */
+/* ================= plan 6: the RPE calculator =================
+   Every exercise gets an exact weight, reps and a target effort. RPE is how hard a set felt out of 10:
+   10 = nothing left, 9 = 1 rep left, 8 = 2 reps left, 7 = 3 reps left.
+   - Logs from before PLAN6 only give the starting weight: your estimated max from your best recent set, turned
+     into the weight that should hit the top of the rep range at the target effort (rpeLoad). A build can also
+     carry its own first weights (CFG.first).
+   - From then on the last time you did the exercise decides: bench and squat by the reps and RPE you logged,
+     everything else by reps (same weight until every set hits the top of the range, then up 5). */
+var PLAN6='2026-12-02';
 var HEAVY_BENCH=['Bench press – top set','Bench press – heavy set','Bench press'];
-var HEAVY_DAYS={bench:['upperA','upperB'],squat:['lowerA']};
+var HEAVY_DAYS={bench:['upperA'],squat:['lowerA']};
+var MAIN={
+  benchTop:{lift:'bench',names:HEAVY_BENCH,reps:3,sets:1,rir:2,rpe:'RPE 8',top:true},
+  benchBack:{lift:'bench',names:['Bench press – back-off sets'],reps:5,sets:3,rpe:'RPE 7–8',of:0.89},
+  benchVol:{lift:'bench',names:['Bench press – volume'],reps:6,sets:4,rpe:'RPE 7–8',of:0.85},
+  squatTop:{lift:'squat',names:['Squat – top set','Squat'],reps:4,sets:1,rir:2,rpe:'RPE 8',top:true},
+  squatBack:{lift:'squat',names:['Squat – back-off sets'],reps:6,sets:2,rpe:'RPE 7',of:0.9}
+};
 /* For a date in the future: how many of this lift's heavy days are still to come before it.
-   Each one is another 5 lbs, so the calendar and Progress can show what's coming. Deload days don't count. */
+   Each one is counted as another 5 lbs, so the calendar and Progress can show what's coming. */
 function daysToCome(lift,last,before){
   var d=parseYmd(last.date),today=parseYmd(todayStr()),n=0;
   d.setDate(d.getDate()+1);
   if(d<today)d=today;
   while(ymd(d)<before){
-    var rw=roadWeek(weekIndex(ymd(d)));
-    if(HEAVY_DAYS[lift].indexOf(SCHED[d.getDay()])>=0&&!(rw&&rw.deload))n++;
+    if(HEAVY_DAYS[lift].indexOf(SCHED[d.getDay()])>=0)n++;
     d.setDate(d.getDate()+1);
   }
   return n;
 }
+/* Weight for `reps` reps with `rir` reps left, from an estimated max (the same formula as e1rm, turned around). */
+function rpeLoad(max,reps,rir){return max/(1+(reps+rir)/30);}
+function rpeOf(x){return x.rpe==null||x.rpe===''?null:+x.rpe;}
+function firstWeight(name){return CFG.first&&CFG.first[name]!=null?CFG.first[name]:null;}
+/* Logs that decide the next weight: on or after the plan change (and after a Settings reset). */
+function since6(before){var s=sinceReset();return before>PLAN6&&PLAN6>s?PLAN6:s;}
+/* The last time you did one of these exercises: every set with at least one rep, the heaviest weight used,
+   the sets at that weight, and the fewest and most reps and the hardest RPE among them. */
+function lastSets(names,before,since){
+  var list=sorted();
+  for(var i=0;i<list.length;i++){
+    var s=list[i],sets=[],name='';
+    if(s.date>=before)continue;
+    if(since&&s.date<since)break;
+    (s.exercises||[]).forEach(function(e){
+      if(names.indexOf(e.name)<0)return;
+      (e.sets||[]).forEach(function(x){if(x.r>0){sets.push(x);name=e.name;}});
+    });
+    if(!sets.length)continue;
+    var top=0,at,minR=null,maxR=0,hard=null;
+    sets.forEach(function(x){var w=x.w==null?0:+x.w;if(w>top)top=w;});
+    at=sets.filter(function(x){return (x.w==null?0:+x.w)===top;});
+    at.forEach(function(x){var r=+x.r,e=rpeOf(x);if(minR==null||r<minR)minR=r;if(r>maxR)maxR=r;if(e!=null&&(hard==null||e>hard))hard=e;});
+    return {date:s.date,name:name,sets:sets,w:top,at:at,minR:minR,maxR:maxR,rpe:hard,first:+at[0].r};
+  }
+  return null;
+}
+/* Estimated max from the best set in your last three sessions of an exercise (any date before `before`). */
+function recentMax(names,before,bw){
+  var list=sorted(),n=0,best=null;
+  for(var i=0;i<list.length&&n<3;i++){
+    var s=list[i],hit=false;
+    if(s.date>=before)continue;
+    (s.exercises||[]).forEach(function(e){
+      if(names.indexOf(e.name)<0)return;
+      (e.sets||[]).forEach(function(x){
+        var w=(x.w==null?0:+x.w)+(bw||0);
+        if(!(x.r>0)||!(w>0))return;
+        hit=true;
+        var m=e1rm(w,+x.r);
+        if(!best||m>best.max)best={max:m,w:x.w==null?0:+x.w,r:+x.r,date:s.date};
+      });
+    });
+    if(hit)n++;
+  }
+  return best;
+}
+function didText(last,bw){
+  var reps=last.at.map(function(x){return x.r}).join(', ');
+  return 'Last time '+wl(last.w,bw).replace(' ',' ')+' × '+reps+(last.rpe!=null?' at RPE '+last.rpe:'')+' on '+fmt(last.date)+'.';
+}
+/* Bench and squat rows. Top set: missed reps or harder than RPE 9 -> 10 lbs lighter; RPE 8.5-9 -> same weight;
+   RPE 8 or easier (or no RPE logged) -> 5 lbs heavier. Back-off and volume sets: up 5 lbs when every set got its
+   reps at RPE 7.5 or easier, 5 lbs lighter when a set fell 2 reps short or went over RPE 9, otherwise the same. */
+function mainTarget(kind,before){
+  var m=MAIN[kind],last=lastSets(m.names,before,since6(before)),w,why;
+  if(!last){
+    if(m.top){
+      w=firstWeight(m.names[0]);
+      if(w!=null)why='First week of the new plan: a weight that should feel like '+m.rpe+', not a max.';
+      else{
+        var rm=recentMax(m.names,before,0);
+        w=r5(rpeLoad(rm?rm.max:e1rm(m.lift==='bench'?B0:S0,5),m.reps,m.rir));
+        why=rm?'RPE calculator: your best recent set was '+rm.w+' lbs × '+rm.r+' on '+fmt(rm.date)+' (estimated max '+Math.round(rm.max)+'). For '+m.reps+' reps at '+m.rpe+' that is about '+w+' lbs.':'RPE calculator: from the numbers you set up with, '+m.reps+' reps at '+m.rpe+' is about '+w+' lbs.';
+      }
+      return {w:w,reps:String(m.reps),sets:1,rpe:m.rpe,why:why};
+    }
+    var top=mainTarget(m.lift==='bench'?'benchTop':'squatTop',before);
+    return {w:r5(top.w*m.of),reps:String(m.reps),sets:m.sets,rpe:m.rpe,why:'First time on the new plan: about '+Math.round(m.of*100)+'% of your top set.'};
+  }
+  var did=didText(last,false);
+  if(m.top){
+    if(last.maxR<m.reps||(last.rpe!=null&&last.rpe>9)){w=last.w-10;why=did+' '+(last.maxR<m.reps?'That missed '+m.reps+' reps':'That was harder than RPE 9')+', so 10 lbs lighter and build back up.';}
+    else if(last.rpe!=null&&last.rpe>8){w=last.w;why=did+' That was harder than RPE 8, so the same weight again.';}
+    else{w=last.w+5;why=did+' '+(last.rpe==null?'You got your reps':'RPE 8 or easier')+', so up 5 lbs.';}
+  }else{
+    if(last.minR<m.reps-1||(last.rpe!=null&&last.rpe>9)){w=last.w-5;why=did+' '+(last.minR<m.reps-1?'A set fell short of '+m.reps+' reps':'That went over RPE 9')+', so 5 lbs lighter.';}
+    else if(last.minR>=m.reps&&(last.rpe==null||last.rpe<=7.5)){w=last.w+5;why=did+' '+(last.rpe==null?'Every set got its reps':'Every set was RPE 7.5 or easier')+', so up 5 lbs.';}
+    else{w=last.w;why=did+' Same weight until every set gets '+m.reps+' reps at RPE 7.5 or easier.';}
+  }
+  return {w:Math.max(45,w),reps:String(m.reps),sets:m.sets,rpe:m.rpe,why:why,auto:true,from:{w:last.w,r:last.maxR,date:last.date,name:last.name}};
+}
+/* The top set for a week: what mainTarget says, plus 5 lbs for each heavy day still to come before that date. */
 function topTarget(lift,wi,before){
-  var rw=roadWeek(wi),kind=lift==='bench'?'benchTop':'squatTop',plan=rw?rw[kind]:null;
-  if(plan&&(plan.done||plan.easy))return plan;
-  var names=lift==='bench'?HEAVY_BENCH:['Squat – top set','Squat'];
-  var g=lift==='bench'?gripStart(before):null;
-  var last=lastWorking(names,before,lift==='bench'?benchSince(before):sinceReset());
-  if(!last&&g)return {w:g.top,reps:'4–5',sets:1,grip:true,extra:GRIP_NOTE};
-  if(!last)return plan||{w:lift==='bench'?B0:S0,reps:'5',sets:1};
-  var w=lift==='bench'?last.w+5:plusFive(last,wi);
-  w+=5*daysToCome(lift,last,before);
-  var t={w:w,reps:g?'4–5':plan?plan.reps:'3–5',sets:1,auto:true,from:last,grip:!!g};
-  if(plan&&plan.extra)t.extra='If '+t.w+' lbs flies up, try '+(t.w+10)+' lbs × 1–3 with a spotter.';
+  var t=mainTarget(lift==='bench'?'benchTop':'squatTop',before);
+  if(t.auto)t.w+=5*daysToCome(lift,t.from,before);
   return t;
 }
-function benchWhy(top){
-  if(!top.auto)return '';
-  var f=top.from,which=f.name==='Bench press – heavy set'?'Thursday heavy set':f.name==='Bench press – top set'?'Monday top set':'bench';
-  var w=top.w-f.w;
-  return 'Last heavy bench: '+f.w+' lbs × '+f.r+' on '+fmt(f.date,{weekday:'short',month:'short',day:'numeric'})+' ('+which+'). '+(w===5?'Up 5 lbs.':'Up '+w+' lbs, 5 for each heavy day until then.')+offDay(f);
-}
-/* Back-off sets: last back-off weight + 5. First time: about 85% of the top set.
-   Bench gets 3 back-off sets, squat 2. */
-function backTarget(lift,top,before,wi){
-  var reps='6–8',sets=lift==='bench'?3:2;
-  var g=lift==='bench'?gripStart(before):null;
-  var last=lastWorking([lift==='bench'?'Bench press – back-off sets':'Squat – back-off sets'],before,lift==='bench'?benchSince(before):sinceReset());
-  if(!last&&g)return {w:g.back,reps:reps,sets:sets,why:'New grip restart: lighter than before, about 80% of your max.'};
-  if(!last)return {w:r5(top.w*0.85),reps:reps,sets:sets,why:'First time: about 85% of your top set.'};
-  var w=plusFive(last,wi);
-  return {w:w,reps:reps,sets:sets,why:whyText(last,w)};
-}
-/* Thursday volume bench, normal grip, 2 × 6–8: last volume weight + 5. */
-function volTarget(top,before,wi){
-  var g=gripStart(before);
-  var last=lastWorking(['Bench press – volume'],before,benchSince(before));
-  if(!last&&g)return {w:g.back,reps:'6–8',sets:2,why:'New grip restart: lighter than before, about 80% of your max.'};
-  if(!last)return {w:r5(top.w*0.85),reps:'6–8',sets:2,why:'First time: about 85% of your top set.'};
-  var w=plusFive(last,wi);
-  return {w:w,reps:'6–8',sets:2,why:whyText(last,w)};
-}
-/* Wide-grip set, the last bench set on both bench days: lighter, 10–12 reps. Last wide-grip weight + 5 a week,
-   first time about 75% of the top set. Monday and Thursday share it, so it only goes up once a week. */
-function wideTarget(top,before,wi){
-  var last=lastWorking(['Bench press – wide grip'],before,sinceReset());
-  if(!last)return {w:r5(top.w*0.75),reps:'10–12',sets:1,why:'First time: about 75% of your top set. Wide grip, lighter, 10–12 reps.'};
-  var w=plusFive(last,wi);
-  return {w:w,reps:'10–12',sets:1,why:whyText(last,w)};
-}
 function resolveEx(ex,wi,before){
-  var rw=roadWeek(wi),r={name:ex.name,label:ex.label||ex.name,sub:ex.sub||'',media:ex.media||ex.name,rest:ex.rest,bar:!!ex.bar,bw:!!ex.bw,hint:ex.hint||'',kind:ex.kind||null,dp:!!ex.dp};
+  var r={name:ex.name,label:ex.label||ex.name,sub:ex.sub||'',media:ex.media||ex.name,rest:ex.rest,bar:!!ex.bar,bw:!!ex.bw,hint:ex.hint||'',kind:ex.kind||null,rpe:ex.rpe||'',rir:ex.rir==null?1:ex.rir};
   if(ex.kind){
-    var lift=/bench/.test(ex.kind)?'bench':'squat',top=topTarget(lift,wi,before),t,why='';
-    if(/Top/.test(ex.kind)){t=top;if(top.auto)why=lift==='bench'?benchWhy(top):'Last top set '+top.from.w+' lbs × '+top.from.r+' on '+fmt(top.from.date)+'. '+(top.w===top.from.w?'You already went up this week, so same weight.':'Up 5 lbs this week.')+offDay(top.from);}
-    else if(rw&&rw.deload)t=rw[ex.kind];
-    else if(ex.kind==='benchVol'){t=volTarget(top,before,wi);why=t.why;}
-    else if(ex.kind==='benchWide'){t=wideTarget(top,before,wi);why=t.why;}
-    else if(ex.kind==='benchHeavy'){t={w:top.w,reps:top.grip?'4–5':'3',sets:1,extra:top.auto?'':top.extra};why=benchWhy(top);}
-    else{t=backTarget(lift,top,before,wi);why=t.why;}
-    if(t.extra)why=(why?why+' ':'')+t.extra;
-    if(why)r.hint=(r.hint?r.hint+' ':'')+why;
-    r.sets=t.sets;r.reps=t.reps;r.w=t.w;r.easy=!!t.easy;r.target=t.sets===1?t.w+' lbs × '+t.reps:t.sets+' × '+t.reps+' @ '+t.w+' lbs';return r;
+    var m=MAIN[ex.kind],t=m.top?topTarget(m.lift,wi,before):mainTarget(ex.kind,before);
+    if(t.why)r.hint=(r.hint?r.hint+' ':'')+t.why;
+    r.rpe=t.rpe;r.sets=t.sets;r.reps=t.reps;r.w=t.w;r.easy=false;
+    r.target=(t.sets===1?t.w+' lbs × '+t.reps:t.sets+' × '+t.reps+' @ '+t.w+' lbs')+' · '+t.rpe;return r;
   }
   r.sets=ex.sets;r.reps=ex.reps;r.w=null;
-  if(rw&&rw.deload){r.sets=Math.max(1,Math.ceil(ex.sets/2));r.hint='Deload: about 10% lighter than last week.';}
-  r.target=r.sets+' × '+r.reps+(r.plates?' · '+r.plates+' plate'+(r.plates>1?'s':''):'');return r;
+  r.target=r.sets+' × '+r.reps+(r.rpe?' · '+r.rpe:'');return r;
 }
-/* Suggested weight for everything that isn't bench or squat */
+/* Suggested weight for everything that isn't bench or squat. This is the grey number in the weight box. */
 function recommend(rex,before){
   if(rex.w!=null||rex.phw!=null)return null;
-  var last=lastWorking(namesFor(rex.name),before);
-  if(!last)return null;
-  var wi=weekIndex(before),rw=roadWeek(wi),hi=+lastInt(rex.reps)||1;
-  if(rex.bw&&last.w===0){
-    // bodyweight only (pull-ups): add 5 lbs once every set reaches the top of the range
-    var allHi=last.sets.every(function(x){return +x.r>=hi});
-    if(allHi&&weekIndex(last.date)!==wi)return {w:5,why:'Every set hit '+hi+' reps at bodyweight on '+fmt(last.date)+'. Add 5 lbs.'+offDay(last),up:true};
-    return {w:0,why:'Bodyweight. Get every set to '+hi+' reps, then add 5 lbs.'+offDay(last),same:true};
+  var names=namesFor(rex.name),lo=+firstInt(rex.reps)||1,hi=+lastInt(rex.reps)||lo,rir=rex.rir==null?1:rex.rir;
+  var effort=/^RPE/.test(rex.rpe)?'at '+rex.rpe:'with '+(rex.rpe||'1 rep left'),last=lastSets(names,before,before>PLAN6?PLAN6:'');
+  if(last){
+    var did=didText(last,rex.bw);
+    if(last.at.every(function(x){return +x.r>=hi;}))return {w:last.w+5,why:did+' Every set hit '+hi+' reps, so '+(last.w===0&&rex.bw?'add 5 lbs.':'up 5 lbs.'),up:true};
+    if(last.first<lo&&last.w>=5)return {w:last.w-5,why:did+' The first set was under '+lo+' reps, so 5 lbs lighter.',same:true};
+    return {w:last.w,why:did+' Same weight until every set hits '+hi+' reps (best last time: '+last.maxR+'), then up 5 lbs.',same:true};
   }
-  if(rw&&rw.deload)return {w:r5(last.w*0.9),why:'Deload week: about 10% lighter than last time ('+wl(last.w,rex.bw)+').',same:true};
-  /* Small shoulder and arm lifts: 5 lbs is a big jump on a 35 lb dumbbell (about 14%), so the next 5 lbs is earned
-     with reps. Same weight until every set at that weight hits the top of the range, then up 5. */
-  if(rex.dp){var top=last.w,atTop=last.sets.filter(function(x){return (x.w==null?0:+x.w)===top&&+x.r>2;}),got=0;atTop.forEach(function(x){if(+x.r>got)got=+x.r;});
-    if(atTop.length&&atTop.every(function(x){return +x.r>=hi;}))return {w:top+5,why:'Every set at '+wl(top,rex.bw)+' hit '+hi+' reps on '+fmt(last.date)+'. Up 5 lbs.'+offDay(last),up:true};
-    return {w:top,why:'Same weight until every set at '+wl(top,rex.bw)+' hits '+hi+' reps (your best last time: '+got+', '+fmt(last.date)+'). Beat that by a rep or two, then go up 5.'+offDay(last),same:true};}
-  var w=plusFive(last,wi);
-  return {w:w,why:whyText(last,w,rex.bw),up:w>last.w,same:w===last.w};
+  var w0=firstWeight(rex.name);
+  if(w0!=null)return {w:w0,why:'First week of the new plan: a weight you can move strictly for '+rex.reps+' reps '+effort+'.',same:true};
+  var bw=0;if(rex.bw){var lb=latestBw();bw=lb?lb.lbs:BWG;}
+  var rm=recentMax(names,before,bw);
+  if(!rm)return rex.bw?{w:0,why:'Bodyweight. Get every set to '+hi+' reps, then add 5 lbs.',same:true}:null;
+  var w=Math.max(0,Math.min(rm.w,r5(rpeLoad(rm.max,hi,rir)-bw)));
+  return {w:w,why:'RPE calculator: your best recent set was '+wl(rm.w,rex.bw).replace(' ',' ')+' × '+rm.r+' on '+fmt(rm.date)+'. For '+hi+' reps '+effort+' that is about '+wl(w,rex.bw).replace(' ',' ')+'.',same:true};
 }
 
 /* ================= state ================= */
@@ -887,7 +906,7 @@ function plateChips(w){var p=platesOf(w);if(!p.length)return '<div class="chips"
 /* The new bench grip, drawn on the right half of the bar, with the set-up steps. Shown on the first bench row of the day. */
 var GRIP_SVG='<svg viewBox="0 0 340 262" role="img" aria-label="Right half of the bar from above. Old grip: thumb tip where the knurling starts. New grip: the whole hand one finger-width further out, ending about one finger short of the ring."><defs><pattern id="gripkn" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8E8E98" stroke-width="1"/></pattern></defs><text class="h" x="32" y="16">Old grip</text><text x="162" y="30">thumb</text><line x1="20" y1="34" x2="20" y2="80" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="156" y1="34" x2="156" y2="80" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="283" y1="34" x2="283" y2="80" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><rect x="20" y="49" width="300" height="14" rx="2" fill="#2E2E34"/><rect x="156" y="49" width="124" height="14" fill="url(#gripkn)"/><rect x="286" y="49" width="34" height="14" fill="url(#gripkn)"/><line x1="158" y1="40" x2="194" y2="40" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="3 3"/><rect x="196" y="40" width="12" height="32" rx="5" fill="#52525B"/><rect x="210" y="40" width="12" height="32" rx="5" fill="#52525B"/><rect x="224" y="40" width="12" height="32" rx="5" fill="#52525B"/><rect x="238" y="40" width="12" height="32" rx="5" fill="#52525B"/><text x="223" y="92" text-anchor="middle">index to pinky</text><text class="h" x="32" y="130">New grip</text><text x="170" y="144">one finger wider</text><line x1="20" y1="152" x2="20" y2="228" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="156" y1="152" x2="156" y2="228" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="283" y1="152" x2="283" y2="228" stroke="#8E8E98" stroke-width="0.5" stroke-dasharray="3 3"/><rect x="20" y="163" width="300" height="14" rx="2" fill="#2E2E34"/><rect x="156" y="163" width="124" height="14" fill="url(#gripkn)"/><rect x="286" y="163" width="34" height="14" fill="url(#gripkn)"/><rect x="196" y="154" width="12" height="32" rx="5" fill="none" stroke="#A1A1AA" stroke-width="1" stroke-dasharray="3 3"/><rect x="210" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><rect x="224" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><rect x="238" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><rect x="252" y="154" width="12" height="32" rx="5" fill="#FAFAFA"/><text x="20" y="246">centre</text><text x="156" y="246" text-anchor="middle">knurling starts</text><text x="283" y="246" text-anchor="middle">ring</text></svg>';
 function gripBlock(rex){
-  if(rex.swapped||(rex.kind!=='benchTop'&&rex.kind!=='benchHeavy'))return '';
+  if(rex.swapped||(rex.kind!=='benchTop'&&rex.kind!=='benchVol'))return '';
   return '<figure class="grip">'+GRIP_SVG+'<ol><li>Grip the bar the old way: thumb tips where the knurling (the rough part) starts.</li><li>Slide each hand out one finger-width. Your index finger sits where your middle finger was.</li><li>Wrap your thumbs around the bar.</li><li>Your pinky should end about one finger short of the ring. On or past the ring is too wide.</li><li>Check: when the bar touches your chest, your forearms point straight up.</li></ol></figure>';
 }
 function mediaBlock(rex){
@@ -919,9 +938,13 @@ function lastBlock(rex,before){
     });
     h+='</div>';
   }
-  if(rec)h+='<div class="rec'+(rec.up?' rec--up':'')+'"><span class="k">'+(rec.up?'GO UP':'NEXT')+'</span><span class="v"><em class="num">'+esc(wl(rec.w,rex.bw))+'</em>'+(rex.reps?' × '+esc(rex.reps):'')+'<span class="n">'+esc(rec.why)+'</span></span></div>';
+  if(rec)h+='<div class="rec'+(rec.up?' rec--up':'')+'"><span class="k">'+(rec.up?'GO UP':'NEXT')+'</span><span class="v"><em class="num">'+esc(wl(rec.w,rex.bw))+'</em>'+(rex.reps?' × '+esc(rex.reps):'')+(rex.rpe&&!rex.swapped?' · '+esc(rex.rpe):'')+'<span class="n">'+esc(rec.why)+'</span></span></div>';
   return h;
 }
+/* RPE you can tap after a bench or squat set: 10 = nothing left, 8 = 2 reps left, 6 = 4 reps left. */
+var RPES=[6,7,7.5,8,8.5,9,9.5,10];
+function needsRpe(rex,e){return !!rex.kind&&!rex.swapped&&e.sets.some(function(x){return x.rpe==null||x.rpe==='';});}
+function openNextEx(list,d,i){for(var k=i+1;k<list.length;k++){if(!exDraft(d,list[k]).sets.every(function(x){return x.done})){setTimeout(openEx.bind(null,k),260);break;}}}
 function setRows(rex,e,before,idx){
   var phW=phWeight(rex,before),phR=firstInt(rex.reps),h='',nm=esc(rex.label+(rex.sub?', '+rex.sub:''));
   h+='<div class="sethead" aria-hidden="true"><span>SET</span><span>'+(rex.bw?'ADDED LBS':'LBS')+'</span><span>REPS</span><span></span></div>';
@@ -929,7 +952,8 @@ function setRows(rex,e,before,idx){
     h+='<div class="set'+(s.done?' is-done':'')+'" data-set="'+j+'" role="group" aria-label="'+nm+', set '+n+'"><span class="set__n" aria-hidden="true">'+n+'</span>'+
       '<div class="step"><button type="button" data-act="dec" data-f="w" aria-label="5 pounds less, set '+n+'">−</button><input type="text" inputmode="decimal" data-f="w" aria-label="Set '+n+' weight in pounds" placeholder="'+esc(phW)+'" value="'+esc(s.w)+'"><button type="button" data-act="inc" data-f="w" aria-label="5 pounds more, set '+n+'">+</button></div>'+
       '<div class="step"><button type="button" data-act="dec" data-f="r" aria-label="One rep less, set '+n+'">−</button><input type="text" inputmode="numeric" data-f="r" aria-label="Set '+n+' reps" placeholder="'+esc(phR)+'" value="'+esc(s.r)+'"><button type="button" data-act="inc" data-f="r" aria-label="One rep more, set '+n+'">+</button></div>'+
-      '<button type="button" class="check" data-act="check" aria-pressed="'+(!!s.done)+'" aria-label="Set '+n+' done">'+CHECK+'</button></div>';});
+      '<button type="button" class="check" data-act="check" aria-pressed="'+(!!s.done)+'" aria-label="Set '+n+' done">'+CHECK+'</button></div>';
+    if(rex.kind&&!rex.swapped)h+='<div class="rpe" data-set="'+j+'" role="group" aria-label="How hard was set '+n+'"><span aria-hidden="true">RPE</span>'+RPES.map(function(v){return '<button type="button" data-act="rpe" data-v="'+v+'" aria-pressed="'+(String(s.rpe)===String(v))+'" aria-label="RPE '+v+'">'+v+'</button>';}).join('')+'</div>';});
   h+='<div class="tools"><button type="button" class="pill" data-act="howto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>How to</button>'+(rex.extra?'<button type="button" class="pill pill--danger" data-act="dropextra">Remove exercise</button>':'<button type="button" class="pill" data-act="swap">'+(rex.swapped?'Change swap':'Swap')+'</button>')+'<button type="button" class="pill" data-act="add">+ Set</button>'+(e.sets.length>1?'<button type="button" class="pill" data-act="remove">− Set</button>':'')+'</div>';
   if(S.swapOpen===rex.key){var opts=(SWAPS[rex.base]||[]).slice();if(rex.swapped)opts.unshift(rex.base);
     h+='<div class="swap"><label class="flabel" for="swapIn" style="margin-top:0">Replace '+esc(rex.swapped?rex.base:rex.label)+' today with</label>'+(opts.length?'<div class="chips">'+opts.map(function(o){return '<button type="button" class="chip chip--btn" data-act="swapto" data-name="'+esc(o)+'">'+esc(o===rex.base?'Back to '+o:o)+'</button>'}).join('')+'</div>':'')+
@@ -940,10 +964,7 @@ function setRows(rex,e,before,idx){
 function tipHtml(){
   var standalone=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
   if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!LS.get(K.hint,false))return '<div class="tip"><p>Tap Share, then <b>Add to Home Screen</b>. Open it from that icon and it runs full screen, with no Safari bar.</p><button type="button" data-act="hidehint" aria-label="Dismiss tip">×</button></div>';
-  var pn=LS.get(P+'.planNote','');
-  if(pn!=='5.6'&&S.sessions.some(function(s){return s.date<'2026-11-18'}))return '<div class="tip"><p><b>Updated plan.</b> '+(pn!=='5.3'&&S.sessions.some(function(s){return s.date<'2026-11-17'})?'New exercise order so you’re fresh for the hard lifts. Shoulder press is first on Friday, with cable lateral raises after it. New: overhead rope extension and reverse pec deck (Mon), dumbbell RDL (Wed), rope face pull (Thu). Decline sit-ups (Wed and Fri) are with the plate behind your head. Small arm and shoulder lifts now go up 5 lbs once every set hits the top reps. ':'')+'Wednesday’s RDL is barbell again (use straps). New on Thursday: low-to-high cable fly right after dips, and the Bayesian cable curl in place of the hammer curl. Monday’s cable fly is 2 sets. Restore (Settings) now also takes your CSV export.</p><button type="button" data-act="hideplan" aria-label="Dismiss plan note">×</button></div>';
-  if(!LS.get(P+'.tipAfrican',false)&&S.sessions.some(function(s){return s.key==='upperB'&&(s.exercises||[]).some(function(e){return e.name==='Behind-the-body cable curl'});}))return '<div class="tip"><p><b>Thursday change.</b> African curls replace the Bayesian curl: a regular curl and a hammer curl in one, switching grip at the top. Monday keeps the Bayesian curl.</p><button type="button" data-act="hideafrican" aria-label="Dismiss Thursday change">×</button></div>';
-  if(!LS.get(P+'.tipLunge',false)&&S.sessions.some(function(s){return (s.exercises||[]).some(function(e){return e.name==='Bulgarian split squat (per leg)'});}))return '<div class="tip"><p><b>Friday change.</b> Barbell lunges replace the Bulgarian split squat. Start light the first time; the split squat is still under Swap.</p><button type="button" data-act="hidelunge" aria-label="Dismiss Friday change">×</button></div>';
+  if(LS.get(P+'.planNote','')!=='6.0'&&S.sessions.some(function(x){return x.date<PLAN6}))return '<div class="tip"><p><b>New plan.</b> Rebuilt from the research audit. Bench: a paused top set of 3 on Monday, 4 sets of 6 plus close-grip bench on Thursday, no wide-grip set. Lateral raises on all four days, fewer small exercises. Every row shows the exact weight, reps and effort to aim for, worked out from your logs (the grey number in the weight box). After each bench and squat set, tap the RPE you felt and next week’s weight follows it.</p><button type="button" data-act="hideplan" aria-label="Dismiss plan note">×</button></div>';
   if(!LS.get(P+'.tipStats',false)&&S.sessions.length)return '<div class="tip"><p><b>New: Stats.</b> Your workouts, sets, weight moved, weeks in a row, sets per muscle and strength trends, from what’s on this phone. <button type="button" class="link" data-act="gostats" style="display:inline;min-height:0;font-weight:600">Open Stats</button></p><button type="button" data-act="hidestats" aria-label="Dismiss Stats tip">×</button></div>';
   return '';
 }
@@ -986,10 +1007,10 @@ function renderToday(){
     h+='<li class="ex'+(open?' open':'')+(complete?' is-complete':'')+(isMain?' is-main':'')+'" data-ex="'+i+'">'+(S.prFlash===String(i)?'<span class="pr" aria-hidden="true">NEW BEST</span>':'')+
       '<h2><button type="button" class="ex__head" data-act="toggle" aria-expanded="'+open+'" aria-controls="exb-'+i+'"><span class="ex__name"><span class="ex__ck" aria-hidden="true">'+CHECK+'</span>'+esc(rex.label)+(rex.sub&&rex.sub!=='Swapped in'&&rex.sub!=='Added today'?' <span class="ex__kind">'+esc(rex.sub)+'</span>':'')+'</span>'+
       '<span class="ex__sub"><span class="count" aria-hidden="true">'+e.sets.map(function(s){return '<i'+(s.done?' class="on"':'')+'></i>'}).join('')+'</span>'+(b?'Last <em class="num">'+esc(wl(b.w,rex.bw)+' × '+b.r)+'</em> · '+esc(fmt(last.date)):(last?'Last '+esc(fmt(last.date)):'No history yet'))+(rex.swapped?' · swapped':'')+'</span>'+
-      '<span class="ex__tg num">'+esc(rex.w?rex.w+' lbs × '+rex.reps:rec?wl(rec.w,rex.bw).replace('\u00a0',' ')+' × '+rex.reps:rex.target)+'<small>'+esc(((rex.w||rec)?(rex.sets===1?'1 set':rex.sets+' sets')+' · ':'')+'rest '+fmtRest(rex.rest))+'</small></span>'+
+      '<span class="ex__tg num">'+esc(rex.w?rex.w+' lbs × '+rex.reps:rec?wl(rec.w,rex.bw).replace('\u00a0',' ')+' × '+rex.reps:rex.target)+'<small>'+esc(((rex.w||rec)?(rex.sets===1?'1 set':rex.sets+' sets')+' · ':'')+(rex.rpe&&!rex.swapped?rex.rpe+' · ':'')+'rest '+fmtRest(rex.rest))+'</small></span>'+
       '<span class="ex__fold num">'+esc(foldText(e,rex.bw))+'</span>'+CHEV+'</button></h2>';
     var body='';
-    if(rex.w)body+='<p class="tgt"><span class="sr">Target: '+esc(rex.target)+'</span><span class="w num" aria-hidden="true">'+rex.w+'<small>lbs</small></span><span class="x" aria-hidden="true">× '+esc(rex.reps)+' · '+(rex.sets===1?'1 heavy set':rex.sets+' sets')+(rex.easy?' · easy':'')+'</span></p>'+(rex.bar?plateChips(rex.w):'');
+    if(rex.w)body+='<p class="tgt"><span class="sr">Target: '+esc(rex.target)+'</span><span class="w num" aria-hidden="true">'+rex.w+'<small>lbs</small></span><span class="x" aria-hidden="true">× '+esc(rex.reps)+' · '+(rex.sets===1?'1 set':rex.sets+' sets')+(rex.rpe?' · '+esc(rex.rpe):'')+'</span></p>'+(rex.bar?plateChips(rex.w):'');
     if(rex.hint)body+='<p class="hint">'+esc(rex.hint)+'</p>';
     body+=gripBlock(rex);
     h+='<div class="ex__body" id="exb-'+i+'"><div><div class="ex__inner">'+body+lastBlock(rex,d.date)+setRows(rex,e,d.date,i)+'</div></div></div></li>';});
@@ -1109,20 +1130,19 @@ function latestBw(){var e=S.bw.slice().sort(function(a,b){return a.date<b.date?-
 /* When you'd hit 315 if every heavy bench day (Mon top set, Thu heavy set) keeps going up 5 lbs.
    Starts from your last heavy bench that counted. Deload days don't add anything. */
 function benchEta(){
-  var last=lastWorking(HEAVY_BENCH,ymd(new Date(Date.now()+DAY)),sinceReset()),w=last?last.w:B0,d=last?parseYmd(last.date):parseYmd(todayStr()),today=parseYmd(todayStr()),n=0,guard=0;
+  var tom=ymd(new Date(Date.now()+DAY)),last=lastWorking(HEAVY_BENCH,tom,since6(tom)),w=last?last.w:mainTarget('benchTop',tom).w-5,d=last?parseYmd(last.date):parseYmd(todayStr()),today=parseYmd(todayStr()),n=0,guard=0;
   if(w>=GOAL)return null;
   d.setDate(d.getDate()+1);if(d<today)d=today;
-  while(w<GOAL&&guard<3000){guard++;var key=SCHED[d.getDay()];if(key==='upperA'||key==='upperB'){var rw=roadWeek(weekIndex(ymd(d)));if(!(rw&&rw.deload)){w+=5;n++;if(w>=GOAL)break;}}d.setDate(d.getDate()+1);}
-  return {date:new Date(d),n:n,from:last?last.w:B0};
+  while(w<GOAL&&guard<3000){guard++;if(SCHED[d.getDay()]==='upperA'){w+=5;n++;if(w>=GOAL)break;}d.setDate(d.getDate()+1);}
+  return {date:new Date(d),n:n,from:last?last.w:mainTarget('benchTop',tom).w};
 }
 function nextBenchTarget(){
   var d=parseYmd(todayStr());
   for(var k=0;k<14;k++){
     var ds=ymd(d),key=SCHED[d.getDay()];
-    if((key==='upperA'||key==='upperB')&&!S.sessions.some(function(s){return s.id===ds+'-'+key})){
-      var wi=weekIndex(ds),rw=roadWeek(wi),t=topTarget('bench',wi,ds);
-      if(key==='upperB')t=rw&&rw.deload?rw.benchHeavy:{w:t.w,reps:'3'};
-      return {date:d,w:t.w,reps:t.reps,easy:!!(rw&&rw.deload),thu:key==='upperB'};
+    if(key==='upperA'&&!S.sessions.some(function(s){return s.id===ds+'-'+key})){
+      var t=topTarget('bench',weekIndex(ds),ds);
+      return {date:d,w:t.w,reps:t.reps};
     }
     d.setDate(d.getDate()+1);
   }
@@ -1133,11 +1153,11 @@ function liftCards(lift){
   h+='<section class="card" aria-labelledby="pg-h"><h2 id="pg-h" class="eyebrow">'+(lift==='bench'?'Bench':'Squat')+' · estimated max</h2><div class="big"><span class="w num"'+(cur?' data-count="'+cur.v+'"':'')+'>'+(cur?cur.v:'—')+'</span><span>'+(cur?'lbs · from '+cur.w+' lbs × '+cur.r+(lift==='bench'?' · '+(GOAL-cur.v)+' lbs to go':''):'log a '+lift+' top set to start')+'</span></div>';
   if(lift==='bench'){var pct=Math.max(0,Math.min(100,(est-45)/(GOAL-45)*100)),marks=[[135,'135'],[225,'225'],[315,'315']];if(BEST_BENCH)marks.splice(2,0,[Math.round(e1rm(BEST_BENCH.w,BEST_BENCH.r)),'old best']);
     h+='<div class="track" aria-hidden="true"><i style="width:'+pct+'%"></i>'+marks.map(function(m){return '<b class="'+(est>=m[0]?'hit':'')+'" style="left:'+((m[0]-45)/(GOAL-45)*100)+'%"><span>'+m[1]+'</span></b>'}).join('')+'</div>';
-    var nx=nextBenchTarget();if(nx)h+='<p class="next"><b>'+nx.w+' lbs × '+esc(nx.reps)+'</b>next '+(nx.thu?'heavy set':'top set')+' · '+esc(nx.date.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}))+(nx.easy?' · deload':'')+'</p>';
-    var eta=benchEta();if(eta)h+='<p class="next eta"><b>'+(eta.n?'315 around '+esc(eta.date.toLocaleDateString('en-CA',{month:'short',day:'numeric'})):'315 is next')+'</b>'+(eta.n?eta.n+' heavy day'+(eta.n===1?'':'s')+' to go, if every one goes up 5 lbs from your last heavy bench ('+eta.from+' lbs). Updates every time you log.':'Your next heavy set is 315 or more. Go get it.')+'</p>';}
+    var nx=nextBenchTarget();if(nx)h+='<p class="next"><b>'+nx.w+' lbs × '+esc(nx.reps)+'</b>next top set at RPE 8 · '+esc(nx.date.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}))+'</p>';
+    var eta=benchEta();if(eta)h+='<p class="next eta"><b>'+(eta.n?'315 around '+esc(eta.date.toLocaleDateString('en-CA',{month:'short',day:'numeric'})):'315 is next')+'</b>'+(eta.n?eta.n+' Monday'+(eta.n===1?'':'s')+' to go, if every top set went up 5 lbs from your last one ('+eta.from+' lbs). That is the fastest it could go, not a forecast: the top set only goes up after an RPE 8 or easier. Updates every time you log.':'Your next top set is 315 or more. Go get it.')+'</p>';}
   h+=chart(ser,GOAL,'315 lbs',(lift==='bench'?'Bench':'Squat')+' estimated max over time');
   h+='<p class="fine">Estimated max = weight × (1 + reps ÷ 30).'+(lift==='bench'?' 3 plates is a long road. Eating enough to get to '+BWG+'+ lbs is a big part of it.':'')+'</p></section>';
-  h+='<section class="card" aria-labelledby="rb-h"><h2 id="rb-h">'+(weekIndex(todayStr())>10?'Top sets · week by week':lift==='bench'?'This block · '+(CFG.seed?'back to 235':'top sets'):'This block')+'</h2><p class="eyebrow" style="margin-top:4px">'+(lift==='bench'?'Monday’s top set. Every heavy bench day, Monday or Thursday, is 5 lbs more than the last one. 2 reps or fewer doesn’t count.':'Up 5 lbs every week from your last top set. 2 reps or fewer doesn’t count.')+'</p>'+roadList(lift)+'</section>';
+  h+='<section class="card" aria-labelledby="rb-h"><h2 id="rb-h">'+(weekIndex(todayStr())>10?'Top sets · week by week':lift==='bench'?'This block · '+(CFG.seed?'back to 235':'top sets'):'This block')+'</h2><p class="eyebrow" style="margin-top:4px">'+(lift==='bench'?'Monday’s paused top set: 3 reps at RPE 8. It goes up 5 lbs after an RPE 8 or easier, stays after RPE 8.5–9, and drops 10 lbs after a miss.':'Wednesday’s top set: 4 reps at RPE 8. It goes up 5 lbs after an RPE 8 or easier, stays after RPE 8.5–9, and drops 10 lbs after a miss.')+'</p>'+roadList(lift)+'</section>';
   return h;
 }
 /* Weekly average of your weigh-ins, and how fast it's moving: the last two weeks that have a weigh-in. */
@@ -1436,7 +1456,7 @@ function editSession(id){
   if(cur&&cur.date!==s.date&&hasUnsaved(w,cur)){toast('You have an unsaved '+w.name+' from '+fmt(cur.date)+'. Save it first, then edit this one.','',null,4000);return;}
   var d={date:s.date,created:todayStr(),ex:{},swap:{},extra:[],saved:true},list=exList(w,d),used={};
   (s.exercises||[]).forEach(function(e){var r=null;for(var i=0;i<list.length;i++){if(!used[i]&&list[i].name===e.name){r=list[i];used[i]=1;break;}}
-    var sets=(e.sets||[]).map(function(x){return {w:x.w==null?'':String(x.w),r:x.r==null?'':String(x.r),done:true};});
+    var sets=(e.sets||[]).map(function(x){return {w:x.w==null?'':String(x.w),r:x.r==null?'':String(x.r),rpe:x.rpe==null?'':String(x.rpe),done:true};});
     if(r)d.ex[r.key]={sets:sets.length?sets:[{w:'',r:'',done:false}],note:e.note||''};
     else{d.extra.push({name:e.name,sets:Math.max(1,sets.length),reps:'8\u201312',rest:90});d.ex['extra:'+(d.extra.length-1)]={sets:sets.length?sets:[{w:'',r:'',done:false}],note:e.note||''};}});
   d.snap=sessSig(d.date,draftSession(w,d).exs);S.drafts[w.key]=d;saveDrafts();S.activeKey=w.key;S.restDay=null;S.openEx={};S.tab='today';render();SC.scrollTop=0;
@@ -1528,8 +1548,6 @@ main.addEventListener('click',function(ev){
   if(act==='gofood'){S.tab='food';swapView('l',render);return;}
   if(b.dataset.pv){if(b.dataset.pv===S.progView)return;S.progView=b.dataset.pv;slideSeg(b,renderProgress);return;}
   if(b.dataset.sr){if(b.dataset.sr===(S.statRange||'4w'))return;S.statRange=b.dataset.sr;slideSeg(b,renderStats);return;}
-  if(act==='hideafrican'){LS.set(P+'.tipAfrican',true);keepScroll(renderToday);return;}
-  if(act==='hidelunge'){LS.set(P+'.tipLunge',true);keepScroll(renderToday);return;}
   if(act==='hidestats'){LS.set(P+'.tipStats',true);keepScroll(renderToday);return;}
   if(act==='gostats'){LS.set(P+'.tipStats',true);S.tab='stats';swapView('l',render);return;}
   if(act==='cloudshow'){S.cloudOpen=true;keepScroll(render);refocus('#cloudIn');return;}if(act==='cloudon'){cloudConnect();return;}if(act==='cloudoff'){LS.set(P+'.cloudUrl','');CLD.err='';keepScroll(render);toast('Sync turned off. Your workouts stay on this phone.');return;}if(act==='cloudsync'){syncCloud(true);return;}
@@ -1541,7 +1559,7 @@ main.addEventListener('click',function(ev){
   if(act==='csv'){if(!S.sessions.length){toast('No workouts to export yet.');return;}return shareFile('shayan-workouts-'+todayStr()+'.csv',toCsv(),'text/csv');}
   if(act==='restore')return document.getElementById('restoreIn').click();
   if(act==='hidehint'){LS.set(K.hint,true);keepScroll(renderToday);return;}
-  if(act==='hideplan'){LS.set(P+'.planNote','5.6');keepScroll(renderToday);return;}
+  if(act==='hideplan'){LS.set(P+'.planNote','6.0');keepScroll(renderToday);return;}
   if(act==='goprogress'){S.tab='progress';S.progView='bench';swapView('l',render);return;}
   if(S.tab==='today'){var d=draftFor(S.activeKey),w=workout(S.activeKey);
     if(act==='undo-save'){undoSave(w,d);return;}
@@ -1557,13 +1575,15 @@ main.addEventListener('click',function(ev){
     if(act==='add'){var pv=e.sets[e.sets.length-1];e.sets.push({w:pv?pv.w:'',r:'',done:false});}
     else if(act==='remove'){if(e.sets.length>1)e.sets.pop();}
     else if(act==='inc'||act==='dec'){var row=b.closest('.set'),s=e.sets[+row.dataset.set],f=b.dataset.f,inp=row.querySelector('input[data-f="'+f+'"]');var base=num(s[f]!==''?s[f]:inp.placeholder);if(base==null)base=0;var v=Math.max(0,base+(act==='inc'?(f==='w'?5:1):-(f==='w'?5:1)));s[f]=String(v);inp.value=s[f];saveDrafts();if(d.saved)updateFinish();return;}
+    else if(act==='rpe'){var rr=b.closest('.rpe'),s3=e.sets[+rr.dataset.set],v3=b.dataset.v;s3.rpe=String(s3.rpe)===v3?'':v3;rr.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===String(s3.rpe)));});saveDrafts();if(d.saved)updateFinish();if(e.sets.every(function(x){return x.done})&&!needsRpe(rex,e))openNextEx(list,d,i);return;}
     else if(act==='check'){var row2=b.closest('.set'),si=+row2.dataset.set,s2=e.sets[si],pr=false;
       if(!s2.done){var wi2=row2.querySelector('input[data-f="w"]'),ri2=row2.querySelector('input[data-f="r"]');if(s2.w===''&&wi2.placeholder!=='')s2.w=wi2.placeholder;if(s2.r===''&&ri2.placeholder!=='')s2.r=ri2.placeholder;if(!d.startedAt&&!d.saved)d.startedAt=Date.now();s2.done=true;var allDn=list.every(function(r){return exDraft(d,r).sets.every(function(x){return x.done})});if(allDn)stopTimer();else startTimer(rex.rest);
         var wv=num(s2.w),rv=num(s2.r),prev=bestE1rm(rex.name,d.date);
         if(wv>0&&rv>0&&prev>0&&e1rm(wv,rv)>prev+0.5&&!e.sets.some(function(x,k){return k!==si&&x.done&&x.pr})){s2.pr=true;pr=true;toast('New best on '+rex.label+': '+wv+' lbs\u00a0×\u00a0'+rv);}
         if(allDn&&!pr&&!d.saved)toast('Every set done. Tap End workout to save.','',null,4000);
         saveDrafts();patchSet(i,si);if(pr&&!sec.querySelector('.pr')){var tag=document.createElement('span');tag.className='pr';tag.textContent='NEW BEST';tag.setAttribute('aria-hidden','true');sec.style.position='relative';sec.appendChild(tag);}
-        if(e.sets.every(function(x){return x.done})){for(var k=i+1;k<list.length;k++){if(!exDraft(d,list[k]).sets.every(function(x){return x.done})){setTimeout(function(){openEx(k)},260);break;}}}
+        /* A finished exercise folds and the next one opens. A bench or squat row waits until its RPE is tapped. */
+        if(e.sets.every(function(x){return x.done})&&!needsRpe(rex,e))openNextEx(list,d,i);
       }else{s2.done=false;s2.pr=false;saveDrafts();patchSet(i,si);}
       return;}
     saveDrafts();keepScroll(renderToday);return;}
@@ -1651,11 +1671,11 @@ function sessionsFromCsv(text){
     // a new exercise starts at its set 1 (or a row with no sets); the note is on that first row
     var e=s.exercises[s.exercises.length-1];
     if(!e||e.name!==name||setNo===''||setNo==='1'){e={name:name,sets:[],note:get('note')};s.exercises.push(e);}
-    if(setNo!==''){var w=get('weight_lbs'),n=get('reps');e.sets.push({w:w===''?null:num(w),r:n===''?null:parseInt(n,10)});}
+    if(setNo!==''){var w=get('weight_lbs'),n=get('reps'),ef=get('rpe'),o={w:w===''?null:num(w),r:n===''?null:parseInt(n,10)};if(ef!==''&&num(ef)!=null)o.rpe=num(ef);e.sets.push(o);}
   });
   return out;
 }
-function toCsv(){var rows=[['date','day','week','workout','exercise','set','weight_lbs','reps','volume_lbs','est_max_lbs','workout_minutes','note']];sorted().reverse().forEach(function(s){var day=parseYmd(s.date).toLocaleDateString('en-CA',{weekday:'short'}),wi=weekIndex(s.date),wk=s.week||(wi>=0?wi+1:''),mins=s.mins||'';(s.exercises||[]).forEach(function(e){var bw=isBwName(e.name);if(!(e.sets||[]).length)rows.push([s.date,day,wk,s.title,e.name,'','','','','',mins,e.note||'']);(e.sets||[]).forEach(function(x,i){var ok=!bw&&x.w>0&&x.r>0;rows.push([s.date,day,wk,s.title,e.name,i+1,x.w==null?'':x.w,x.r==null?'':x.r,ok?Math.round(x.w*x.r):'',ok?Math.round(e1rm(x.w,x.r)):'',mins,i===0?(e.note||''):''])});});});
+function toCsv(){var rows=[['date','day','week','workout','exercise','set','weight_lbs','reps','volume_lbs','est_max_lbs','workout_minutes','note','rpe']];sorted().reverse().forEach(function(s){var day=parseYmd(s.date).toLocaleDateString('en-CA',{weekday:'short'}),wi=weekIndex(s.date),wk=s.week||(wi>=0?wi+1:''),mins=s.mins||'';(s.exercises||[]).forEach(function(e){var bw=isBwName(e.name);if(!(e.sets||[]).length)rows.push([s.date,day,wk,s.title,e.name,'','','','','',mins,e.note||'','']);(e.sets||[]).forEach(function(x,i){var ok=!bw&&x.w>0&&x.r>0;rows.push([s.date,day,wk,s.title,e.name,i+1,x.w==null?'':x.w,x.r==null?'':x.r,ok?Math.round(x.w*x.r):'',ok?Math.round(e1rm(x.w,x.r)):'',mins,i===0?(e.note||''):'',x.rpe==null?'':x.rpe])});});});
   return '\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c);if(/^[=+\-@]/.test(c)&&!/^-?\d/.test(c))c="'"+c;return /[",\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');}
 function shareFile(name,text,type,done){done=done||function(){};
   try{var file=new File([text],name,{type:type});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).then(done).catch(function(){/* share sheet closed */});return;}}catch(e){/* no share sheet: download below */}
@@ -1663,11 +1683,11 @@ function shareFile(name,text,type,done){done=done||function(){};
 /* What would be saved right now from this draft (doSave and the summary both use this) */
 function draftSession(w,d){
   var list=exList(w,d),exs=[],any=false,prs=0,skipped=[];
-  list.forEach(function(rex){var e=d.ex[rex.key],sets=[];if(e){var ph=num(phWeight(rex,d.date));sets=e.sets.filter(function(s){return s.r!==''}).map(function(s){if(s.pr)prs++;return {w:s.w===''?ph:num(s.w),r:num(s.r)};}).filter(function(s){return s.r!=null});}
+  list.forEach(function(rex){var e=d.ex[rex.key],sets=[];if(e){var ph=num(phWeight(rex,d.date));sets=e.sets.filter(function(s){return s.r!==''}).map(function(s){if(s.pr)prs++;var o={w:s.w===''?ph:num(s.w),r:num(s.r)};if(s.rpe!=null&&s.rpe!=='')o.rpe=+s.rpe;return o;}).filter(function(s){return s.r!=null});}
     if(sets.length)any=true;else skipped.push(rex.label);if(e&&(sets.length||e.note))exs.push({name:rex.name,target:rex.target,sets:sets,note:e.note||''});});
   return {exs:exs,any:any,prs:prs,skipped:skipped};
 }
-function exSig(e){return JSON.stringify([e.name,(e.sets||[]).map(function(x){return [x.w==null?null:+x.w,x.r==null?null:+x.r]}),e.note||''])}
+function exSig(e){return JSON.stringify([e.name,(e.sets||[]).map(function(x){return [x.w==null?null:+x.w,x.r==null?null:+x.r,x.rpe==null||x.rpe===''?null:+x.rpe]}),e.note||''])}
 function sessSig(date,exs){return date+'|'+(exs||[]).map(exSig).join('|')}
 /* A saved workout only needs "Save changes" once something in it actually changed */
 function hasChanges(w,d){
@@ -1753,7 +1773,7 @@ function cloudCard(){var u=cloudUrl(),at=LS.get(P+'.cloudAt',0),top='<div style=
 /* Test hook. The automated tests in tests/ open the page with window.R3P_TEST set and get these functions
    to check them one at a time. On a phone it is never set, so this does nothing. */
 if(typeof window.R3P_TEST==='function')window.R3P_TEST({e1rm:e1rm,plusFive:plusFive,weekIndex:weekIndex,workout:workout,lastWorking:lastWorking,lastDone:lastDone,
-  recommend:recommend,resolveEx:resolveEx,phWeight:phWeight,toCsv:toCsv,sessionsFromCsv:sessionsFromCsv,mergeSessions:mergeSessions,state:function(){return S;},
+  recommend:recommend,resolveEx:resolveEx,mainTarget:mainTarget,phWeight:phWeight,toCsv:toCsv,sessionsFromCsv:sessionsFromCsv,mergeSessions:mergeSessions,state:function(){return S;},
   swaps:function(n){return SWAPS[n]||[];},muscleOf:muscleOf,statSpan:statSpan,statTotals:statTotals,weekBuckets:weekBuckets,showingUp:showingUp,muscleSets:muscleSets,liftTrend:liftTrend,mostImproved:mostImproved,recentBests:recentBests,proteinStats:proteinStats});
 /* The phone keeps the app open in the background, so it often comes back hours later without reloading.
    On a new day Today moves to that day's workout (or rest day), unless a workout is being logged right now:

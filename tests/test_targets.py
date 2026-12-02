@@ -40,14 +40,14 @@ def test_next_week_goes_up_5_but_same_week_stays(open_app):
 
 @pytest.mark.unit
 def test_a_skipped_day_does_not_count_for_the_target(open_app):
-    # Arrange: abductor done on Nov 4, skipped on Nov 11 (logged as 0 x 0, "Machine broken")
+    # Arrange: leg extensions done on Nov 4 (every set at 12), skipped on Nov 11 (logged as 0 x 0)
     app = open_app("eko", sessions=[
-        workout("2026-11-04", "lowerA", "Lower A", [("Hip abductor machine", [(195, 12), (195, 12), (195, 12)])]),
-        workout("2026-11-11", "lowerA", "Lower A", [("Hip abductor machine", [(0, 0), (0, 0), (0, 0)], "Machine broken")]),
+        workout("2026-11-04", "lowerA", "Lower A", [("Leg extension", [(195, 12), (195, 12)])]),
+        workout("2026-11-11", "lowerA", "Lower A", [("Leg extension", [(0, 0), (0, 0)], "Machine broken")]),
     ])
 
     # Act
-    t = app.target("lowerA", "Hip abductor machine", WED)
+    t = app.target("lowerA", "Leg extension", WED)
 
     # Assert: 195 + 5, not 0 + 5
     assert t["w"] == 200
@@ -85,9 +85,9 @@ def test_sets_of_2_reps_or_fewer_do_not_count(open_app):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("reps, expected", [([12, 12, 11], 35), ([15, 15, 15], 40)])
+@pytest.mark.parametrize("reps, expected", [([12, 12, 11], 35), ([15, 15, 15], 40), ([10, 12, 12], 30)])
 def test_small_lifts_earn_the_next_5_lbs_with_reps(open_app, reps, expected):
-    # Arrange: dumbbell lateral raise, 10-15 reps, done last week at 35 lbs
+    # Arrange: dumbbell lateral raise, 12-15 reps, done last week at 35 lbs
     app = open_app("eko", sessions=[
         workout("2026-11-12", "upperB", "Upper B", [("DB lateral raise", [(35, r) for r in reps])]),
     ])
@@ -95,23 +95,8 @@ def test_small_lifts_earn_the_next_5_lbs_with_reps(open_app, reps, expected):
     # Act
     t = app.target("upperB", "DB lateral raise", THU)
 
-    # Assert: same weight until every set hits 15, then + 5
+    # Assert: same weight until every set hits 15, then + 5; a first set under 12 means 5 lighter
     assert t["w"] == expected
-
-
-@pytest.mark.unit
-def test_heavy_bench_chain_monday_to_thursday(open_app):
-    # Arrange: Monday's top set was 240 x 3
-    app = open_app("eko", sessions=[
-        workout("2026-11-12", "upperB", "Upper B", [("Bench press – heavy set", [(235, 3)])]),
-        workout("2026-11-16", "upperA", "Upper A", [("Bench press – top set", [(240, 3)])]),
-    ])
-
-    # Act
-    t = app.target("upperB", "Bench press – heavy set", THU)
-
-    # Assert: Thursday's heavy set is 5 more than the last heavy bench
-    assert t["w"] == 245
 
 
 @pytest.mark.unit
@@ -133,101 +118,138 @@ def test_wednesday_rdl_is_barbell_and_carries_on_from_the_barbell_numbers(open_a
     assert t["w"] == 145
 
 
-MON_NOV_23 = "2026-11-23"
-
-
-@pytest.mark.unit
-def test_eko_has_no_deload_week(open_app):
-    # Arrange: Monday 240 x 3, then 245 x 2 on Thursday (2 reps, doesn't count), back-offs 205, rows 115
-    app = open_app("eko", today=MON_NOV_23, sessions=[
-        workout("2026-11-16", "upperA", "Upper A", [
-            ("Bench press – top set", [(240, 3)]),
-            ("Bench press – back-off sets", [(205, 6), (205, 6), (205, 6)]),
-            ("Barbell row", [(115, 10), (115, 10)]),
-        ]),
-        workout("2026-11-19", "upperB", "Upper B", [("Bench press – heavy set", [(245, 2)])]),
-    ])
-
-    # Act
-    top = app.target("upperA", "Bench press – top set", MON_NOV_23)
-    back = app.page.evaluate("""(d) => { const t = window.__r3p;
-        const ex = t.workout('upperA').ex.find(x => x.name === 'Bench press – back-off sets');
-        return t.resolveEx(ex, t.weekIndex(d), d); }""", MON_NOV_23)
-    row = app.target("upperA", "Barbell row", MON_NOV_23)
-    body = app.page.inner_text("body")
-
-    # Assert: a normal week, every lift up 5 from the last one that counted, full sets
-    assert top["w"] == 245
-    assert back["w"] == 210 and back["sets"] == 3
-    assert row["w"] == 120
-    assert "Deload" not in body and "deload" not in body
-
-
-@pytest.mark.unit
-@pytest.mark.parametrize("copy", ["shayan", "pavle", "ahmed"])
-def test_friends_have_no_deload_week_either(open_app, copy):
-    # Arrange
-    app = open_app(copy, sessions=[])
-
-    # Act: Barbell row in week 9 of their block (week index 8), where the deload used to be
-    row = app.page.evaluate("""() => { const t = window.__r3p;
-        const ex = t.workout('upperA').ex.find(x => x.name === 'Barbell row');
-        return t.resolveEx(ex, 8, '2027-03-01'); }""")
-
-    # Assert: full sets, no deload hint
-    assert row["sets"] == 3
-    assert "Deload" not in row["hint"]
-
-
 OLD_GRIP = [
-    workout("2026-11-26", "upperB", "Upper B", [("Bench press – heavy set", [(250, 3)]), ("Bench press – volume", [(215, 6), (215, 6)])]),
-    workout("2026-11-30", "upperA", "Upper A", [("Bench press – top set", [(255, 1)]), ("Bench press – back-off sets", [(215, 6), (215, 6)])]),
+    workout("2026-11-26", "upperB", "Upper B", [
+        ("Bench press – heavy set", [(250, 3)]), ("Bench press – volume", [(215, 6), (215, 6)]),
+        ("Incline DB press", [(85, 6), (80, 6)]), ("Weighted dips", [(50, 8)])]),
+    workout("2026-11-30", "upperA", "Upper A", [
+        ("Bench press – top set", [(255, 1)]), ("Bench press – back-off sets", [(215, 6), (215, 6)]),
+        ("Pull-ups", [(45, 10), (45, 7), (45, 5)]), ("Reverse pec deck", [(88, 12), (88, 12)])]),
 ]
+MON = "2026-12-07"
+NEXT_MON = "2026-12-14"
+
+
+def with_rpe(session, rpe):
+    for e in session["exercises"]:
+        for x in e["sets"]:
+            x["rpe"] = rpe
+    return session
 
 
 @pytest.mark.unit
-def test_new_grip_restarts_bench_lighter_from_dec_2(open_app):
-    # Arrange: the last heavy benches on the old grip were 250 x 3 and 255 x 1
+def test_first_week_of_the_new_plan_starts_lighter_on_the_new_grip(open_app):
+    # Arrange: the last benches on the old grip were 250 x 3 and 255 x 1
     app = open_app("eko", sessions=OLD_GRIP, today="2026-12-03")
 
     # Act
-    heavy = app.target("upperB", "Bench press – heavy set", "2026-12-03")
     volume = app.target("upperB", "Bench press – volume", "2026-12-03")
-    top = app.target("upperA", "Bench press – top set", "2026-12-07")
-    back = app.target("upperA", "Bench press – back-off sets", "2026-12-07")
+    close = app.target("upperB", "Close-grip bench press", "2026-12-03")
+    top = app.target("upperA", "Bench press – top set", MON)
+    back = app.target("upperA", "Bench press – back-off sets", MON)
+    pullups = app.target("upperA", "Pull-ups", MON)
+    incline = app.target("upperA", "Incline DB press", MON)
 
-    # Assert: the old-grip numbers no longer set the targets
-    assert heavy["w"] == 225
-    assert volume["w"] == 205
-    assert top["w"] == 225
-    assert back["w"] == 205
-    assert "New grip restart" in heavy["why"]
-
-
-@pytest.mark.unit
-def test_new_grip_chain_goes_up_from_the_first_new_grip_set(open_app):
-    # Arrange: Thursday Dec 3 was the first day on the new grip
-    first = workout("2026-12-03", "upperB", "Upper B", [("Bench press – heavy set", [(225, 5)]), ("Bench press – volume", [(205, 8), (205, 8)])])
-    app = open_app("eko", sessions=OLD_GRIP + [first], today="2026-12-07")
-
-    # Act
-    top = app.target("upperA", "Bench press – top set", "2026-12-07")
-    volume = app.target("upperB", "Bench press – volume", "2026-12-10")
-
-    # Assert: 5 more than the first new-grip set, not 5 more than the old 250
-    assert top["w"] == 230
-    assert volume["w"] == 210
+    # Assert: the audit's starting weights, not last week's numbers plus 5
+    assert (volume["w"], close["w"], top["w"], back["w"]) == (195, 170, 230, 205)
+    assert (pullups["w"], incline["w"]) == (35, 70)
 
 
 @pytest.mark.unit
-def test_friends_keep_their_own_bench_numbers(open_app):
-    # Arrange: a friend's copy has no grip restart, only the new grip cue
+def test_rpe_calculator_sets_the_start_from_the_best_recent_set(open_app):
+    # Arrange: the same logs on a friend's phone, which has no built-in first weights
     app = open_app("shayan", sessions=OLD_GRIP, today="2026-12-03", storage={"profile": {"bench": 135, "squat": 135, "start": [2026, 9, 26]}})
 
     # Act
-    heavy = app.target("upperB", "Bench press – heavy set", "2026-12-03")
+    top = app.target("upperA", "Bench press – top set", MON)
+    incline = app.target("upperA", "Incline DB press", MON)
+    deck = app.target("upperA", "Reverse pec deck", MON)
+    grey = app.box_weight("upperA", "Incline DB press", MON)
+
+    # Assert: 250 x 3 is an estimated max of 275, and 3 reps at RPE 8 off that is 235.
+    # 85 x 6 is about 102; 10 reps with 1-2 left off that is about 75. 88 x 12 gives 80 for 15 reps.
+    assert top["w"] == 235 and "RPE calculator" in top["why"]
+    assert incline["w"] == 75 and "RPE calculator" in incline["why"]
+    assert deck["w"] == 80
+    assert grey == "75"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("reps, rpe, expected", [(3, 8, 235), (3, 7, 235), (3, None, 235), (3, 8.5, 230), (3, 9, 230),
+                                                 (3, 9.5, 220), (2, 9, 220), (1, None, 220)])
+def test_top_set_follows_the_reps_and_rpe_you_logged(open_app, reps, rpe, expected):
+    # Arrange: Monday's paused top set was 230
+    done = workout(MON, "upperA", "Upper A", [("Bench press – top set", [(230, reps)])])
+    if rpe is not None:
+        with_rpe(done, rpe)
+    app = open_app("eko", sessions=OLD_GRIP + [done], today=NEXT_MON)
+
+    # Act
+    top = app.target("upperA", "Bench press – top set", NEXT_MON)
+
+    # Assert: RPE 8 or easier goes up 5, 8.5-9 repeats, over 9 or a missed rep drops 10
+    assert top["w"] == expected
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("reps, rpe, expected", [([6, 6, 6, 6], 7, 200), ([6, 6, 6, 6], 7.5, 200), ([6, 6, 6, 6], None, 200),
+                                                 ([6, 6, 6, 6], 8, 195), ([6, 6, 6, 5], 7, 195), ([6, 6, 5, 4], 8, 190),
+                                                 ([6, 6, 6, 6], 9.5, 190)])
+def test_volume_sets_go_up_only_when_they_felt_easy(open_app, reps, rpe, expected):
+    # Arrange: Thursday's 4 x 6 at 195
+    done = workout("2026-12-03", "upperB", "Upper B", [("Bench press – volume", [(195, r) for r in reps])])
+    if rpe is not None:
+        with_rpe(done, rpe)
+    app = open_app("eko", sessions=OLD_GRIP + [done], today="2026-12-10")
+
+    # Act
+    volume = app.target("upperB", "Bench press – volume", "2026-12-10")
 
     # Assert
-    assert heavy["w"] == 255
-    assert "one finger-width" in heavy["why"]
-    assert "restart" not in heavy["why"]
+    assert volume["w"] == expected
+
+
+@pytest.mark.unit
+def test_squat_top_set_and_back_offs_use_the_same_rules(open_app):
+    # Arrange: first squat day on the new plan, 240 x 4 at RPE 8 and back-offs at RPE 7
+    done = workout("2026-12-09", "lowerA", "Lower A", [("Squat – top set", [(240, 4)]), ("Squat – back-off sets", [(215, 6), (215, 6)])])
+    done["exercises"][0]["sets"][0]["rpe"] = 8
+    for x in done["exercises"][1]["sets"]:
+        x["rpe"] = 7
+    app = open_app("eko", sessions=[done], today="2026-12-16")
+
+    # Act
+    first = app.page.evaluate("() => { const t = window.__r3p; return t.mainTarget('squatTop', '2026-12-09').w; }")
+    top = app.target("lowerA", "Squat – top set", "2026-12-16")
+    back = app.target("lowerA", "Squat – back-off sets", "2026-12-16")
+
+    # Assert
+    assert first == 240
+    assert (top["w"], back["w"]) == (245, 220)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("reps, expected", [([10, 10, 10], 75), ([10, 9, 8], 70), ([6, 6, 6], 65)])
+def test_accessories_on_the_new_plan_use_double_progression(open_app, reps, expected):
+    # Arrange: incline dumbbell press, 8-10 reps, 70s on the first Monday
+    done = workout(MON, "upperA", "Upper A", [("Incline DB press", [(70, r) for r in reps])])
+    app = open_app("eko", sessions=OLD_GRIP + [done], today=NEXT_MON)
+
+    # Act
+    incline = app.target("upperA", "Incline DB press", NEXT_MON)
+
+    # Assert: the old 85s no longer decide anything
+    assert incline["w"] == expected
+
+
+@pytest.mark.unit
+def test_page_shows_weight_reps_and_effort_for_an_accessory(open_app):
+    # Arrange
+    app = open_app("eko", sessions=OLD_GRIP, today=MON)
+
+    # Act
+    card = app.page.locator(".ex", has_text="Incline dumbbell press").first.inner_text()
+
+    # Assert: 70 lbs x 8-10 with 1-2 reps left, 3 sets
+    assert "70" in card and "8–10" in card and "1–2 reps left" in card and "3 sets" in card
+    assert app.errors == []
