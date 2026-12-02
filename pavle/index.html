@@ -576,7 +576,7 @@ function lbs(n){return Math.round(n).toLocaleString('en-CA')}
 var LS={bad:false,get:function(k,d){var v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){LS.keep(k,v);return d}},
  keep:function(k,v){if(v==null)return;LS.bad=true;try{if(localStorage.getItem(k+'.unreadable')==null)localStorage.setItem(k+'.unreadable',v);}catch(e){/* phone storage full: nothing more we can do here */}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 var K={drafts:P+'.drafts',sessions:P+'.sessions',bw:P+'.bw',checks:P+'.checks',seeded:P+'.seeded',hint:P+'.hideInstall'};
-var APP_VERSION='6.0 (Dec 2)';
+var APP_VERSION='6.0.1 (Dec 2)';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= targets ================= */
@@ -666,7 +666,8 @@ function rpeLoad(max,reps,rir){return max/(1+(reps+rir)/30);}
 function rpeOf(x){return x.rpe==null||x.rpe===''?null:+x.rpe;}
 function firstWeight(name){return CFG.first&&CFG.first[name]!=null?CFG.first[name]:null;}
 /* Logs that decide the next weight: on or after the plan change (and after a Settings reset). */
-function since6(before){var s=sinceReset();return before>PLAN6&&PLAN6>s?PLAN6:s;}
+/* A workout on the day of the plan change is already on the new plan, so that day counts too. */
+function since6(before){var s=sinceReset();return before>=PLAN6&&PLAN6>s?PLAN6:s;}
 /* The last time you did one of these exercises: every set with at least one rep, the heaviest weight used,
    the sets at that weight, and the fewest and most reps and the hardest RPE among them. */
 function lastSets(names,before,since){
@@ -764,7 +765,7 @@ function resolveEx(ex,wi,before){
 function recommend(rex,before){
   if(rex.w!=null||rex.phw!=null)return null;
   var names=namesFor(rex.name),lo=+firstInt(rex.reps)||1,hi=+lastInt(rex.reps)||lo,rir=rex.rir==null?1:rex.rir;
-  var effort=/^RPE/.test(rex.rpe)?'at '+rex.rpe:'with '+(rex.rpe||'1 rep left'),last=lastSets(names,before,before>PLAN6?PLAN6:'');
+  var effort=/^RPE/.test(rex.rpe)?'at '+rex.rpe:'with '+(rex.rpe||'1 rep left'),last=lastSets(names,before,before>=PLAN6?PLAN6:'');
   if(last){
     var did=didText(last,rex.bw);
     if(last.at.every(function(x){return +x.r>=hi;}))return {w:last.w+5,why:did+' Every set hit '+hi+' reps, so '+(last.w===0&&rex.bw?'add 5 lbs.':'up 5 lbs.'),up:true};
