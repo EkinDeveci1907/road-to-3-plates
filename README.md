@@ -24,7 +24,7 @@ What changed from v5: the wide-grip bench set, Friday shoulder press, dips, arch
 
 Bench grip (since Dec 2): one finger-width wider per hand than the old grip (thumb tip at the edge of the knurling), about 1.5× shoulder width.
 The first bench row of each bench day shows a drawing of the old and new hand position on the bar, with the set-up steps under it (`gripBlock`). Close-grip bench: index fingers where the knurling starts.
-Every exercise card shows two photos of the movement (start and end position, fading between them) with a one-line form cue, v6.1. The same picture is behind How to.
+Every exercise card shows what the movement looks like (`howBlock`, v6.2): the start and end photo side by side, labelled, with numbered steps under them, in the same card style as the grip drawing. The photos don't fade into each other, so both show with Reduce Motion on. Each exercise's steps are in `WORKOUTS` (`steps`). The same block is behind How to.
 
 ## How targets work (the RPE calculator)
 The number in grey in the weight box is the weight to use. Ticking a set without typing logs that weight and the target reps.
@@ -38,12 +38,12 @@ The number in grey in the weight box is the weight to use. Ticking a set without
 - Progress: the 315 date is the earliest it could be if every Monday top set went up 5 lbs. It is not a forecast.
 - No deload weeks. The Monday top set drops 10 lbs by itself after a miss.
 
-## Stats tab (v5.9)
-Everything logged on this phone, for 4 weeks, 12 weeks or all time. It only reads, it never saves, so it can't change anyone's data.
-- Totals: workouts, sets (0 × 0 skipped sets don't count), lbs moved, hours, average workout, new bests, each with the change against the same days before.
-- Every week: weight moved per Monday-to-Sunday week. Showing up: weeks in a row with a workout, planned workouts done in the last 8 full weeks, each workout's hit rate.
-- Sets per muscle this week against 10 hard sets, with the weekly average. Getting stronger: estimated max of the main lifts, last 4 weeks vs the 4 before. Most improved and latest bests.
-- Body and food: latest weigh-in, gain pace, protein for the last 7 days, creatine streak.
+## RPE tab (v6.2)
+A reference page in place of the old Stats tab (which is gone). It only reads, it never saves.
+- What each RPE number means (10 = nothing left, 8 = 2 more reps, and so on) and how to pick one after a set.
+- What a tap does to next week's weight, for top sets and for back-off and volume sets.
+- How "reps left" on the other exercises lines up with RPE.
+- Bench and squat tables: the weight for 1 to 8 reps at RPE 7 to 10, from the estimated max of your best recent set.
 
 ## Today tab
 - All seven days across the top, opens on today. Tue, Sat and Sun are rest days: a rest page (eat, sleep, chill) that says what's next, offers "Train anyway", and keeps a missed day open until Sunday ("Do Lower B today").
@@ -84,7 +84,7 @@ The page gets a test hook (`window.R3P_TEST`, at the end of `index.html`) that h
 The Google Sheet file (`logs.json`) and exercise photos are stubbed out, so tests only see their own workouts.
 
 - `tests/test_targets.py`, `tests/test_plan.py` (unit): suggested weights, "last time", the weekly plan.
-- `tests/test_stats.py` (unit + system): muscle groups, totals, weeks in a row, the Stats tab in every copy.
+- `tests/test_rpe_tab.py` (unit + system): the RPE tab in every copy, its tables, the max-to-weight formula.
 - `tests/test_new_day.py` (system + integration): Today on a new day, sheet sync after undo, unreadable storage.
 - `tests/test_backup.py` (integration): CSV export ↔ restore, JSON restore, never losing or duplicating a workout.
 - `tests/test_copies.py` (system): every copy opens clean, each person only sees their own workouts, logging and saving a set, an update never touches saved workouts.

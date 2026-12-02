@@ -76,19 +76,6 @@ def test_every_exercise_has_sets_reps_rest_and_a_target_effort(open_app):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("name, muscle", [
-    ("Close-grip bench press", "Chest"), ("Single-arm lat pulldown", "Back"), ("Chest-supported / machine row", "Back"),
-    ("Hammer curl", "Biceps"), ("Cable lateral raise", "Shoulders"),
-])
-def test_new_exercises_count_for_the_right_muscle(open_app, name, muscle):
-    # Arrange
-    app = open_app("eko", sessions=[])
-
-    # Act + Assert
-    assert app.call("muscleOf", name) == muscle
-
-
-@pytest.mark.unit
 def test_dips_are_a_swap_for_close_grip_bench(open_app):
     # Arrange
     app = open_app("eko", sessions=[])
@@ -182,16 +169,19 @@ def test_bench_day_shows_the_grip_drawing_once(open_app, copy, today):
 
 @pytest.mark.system
 @pytest.mark.parametrize("today, cards", [("2026-12-07", 9), ("2026-12-09", 8), ("2026-12-03", 8), ("2026-12-04", 9)])
-def test_every_exercise_card_shows_a_picture_of_the_movement(open_app, today, cards):
+def test_every_exercise_card_shows_start_and_end_photos_and_steps(open_app, today, cards):
     # Arrange: one day of each workout
     app = open_app("eko", sessions=[], today=today)
 
     # Act
     count = app.page.locator("li.ex[data-ex]").count()
-    pictures = app.page.locator("li.ex[data-ex] figure.loop").count()
-    repeats = 1 if today in ("2026-12-07", "2026-12-09") else 0   # the back-off row doesn't repeat the bench or squat picture
+    hows = app.page.locator("li.ex[data-ex] figure.how")
+    labels = app.page.locator("li.ex[data-ex] .how__pics span").all_inner_texts()
+    repeats = 1 if today in ("2026-12-07", "2026-12-09") else 0   # the back-off row has steps but doesn't repeat the photos
 
-    # Assert
-    assert count == cards
-    assert pictures == cards - repeats
+    # Assert: every card has its steps; the photos are a Start and an End picture side by side (nothing fades)
+    assert count == cards and hows.count() == cards
+    assert labels == ["Start", "End"] * (cards - repeats)
+    for k in range(cards):
+        assert hows.nth(k).locator("li").count() >= 2
     assert app.errors == []
