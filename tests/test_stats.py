@@ -17,7 +17,7 @@ WEEKS = [
     ("Bench press – top set", "Chest"), ("Weighted dips", "Chest"), ("Low-to-high cable fly", "Chest"),
     ("Close-grip seated cable row", "Back"), ("Chest-supported / machine row", "Back"), ("Lat pull down", "Back"),
     ("Back extension (hyperextension)", "Back"), ("DB shrug", "Back"), ("Pull-ups", "Back"),
-    ("Reverse pec deck", "Shoulders"), ("DB lateral raise", "Shoulders"), ("Rope face pull", "Shoulders"), ("DB shoulder press", "Shoulders"),
+    ("Reverse pec deck", "Shoulders"), ("DB lateral raise", "Shoulders"), ("Rope face pull", "Shoulders"), ("DB shoulder press", "Shoulders"), ("Cable archer pull", "Shoulders"),
     ("Behind-the-body cable curl", "Biceps"), ("Hammer curl", "Biceps"),
     ("Overhead cable extension", "Triceps"), ("EZ-bar incline skull crusher", "Triceps"),
     ("Seated leg curl", "Legs"), ("Leg extension", "Legs"), ("Hip adductor machine", "Legs"), ("Romanian deadlift", "Legs"),

@@ -124,6 +124,20 @@ def test_friday_bulgarian_split_squat_is_now_the_barbell_lunge(open_app, copy):
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("copy", ["eko", "ahmed", "shayan", "pavle"])
+def test_friday_cable_archer_pull_is_right_after_the_shoulder_press(open_app, copy):
+    # Arrange
+    app = open_app(copy, sessions=[], storage=None if copy == "eko" else {"profile": {"bench": 135, "squat": 135, "start": [2026, 9, 26]}})
+
+    # Act
+    friday = names(app, "lowerB")
+
+    # Assert: second lift of the day, before the legs start, with rear-delt swaps
+    assert friday[:3] == ["DB shoulder press", "Cable archer pull", "Barbell lunge"]
+    assert "Rope face pull" in app.page.evaluate("() => window.__r3p.swaps('Cable archer pull')")
+
+
+@pytest.mark.unit
 def test_barbell_lunge_does_not_carry_on_from_split_squat_numbers(open_app):
     # Arrange: split squats were logged as one dumbbell; a barbell lunge is the whole bar
     from conftest import workout
