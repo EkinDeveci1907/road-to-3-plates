@@ -492,7 +492,7 @@ var WORKOUTS=[
     Sets: the big compound lifts get 2 hard sets of 6–8. Isolation and pump work gets 2–3 sets. Bench keeps
     4–5 sets, and the last bench set of every bench day is a wide-grip set: lighter, 10–12 reps. */
  {key:'upperA',day:'Mon',name:'Upper A',about:'Heavy bench day',ex:[
-   {name:'Bench press – top set',label:'Bench press',sub:'Top set',media:'Bench press',kind:'benchTop',rest:180,bar:true,hint:'Normal grip: tip of your thumb on the dashed part of the bar, thumb tucked around it.'},
+   {name:'Bench press – top set',label:'Bench press',sub:'Top set',media:'Bench press',kind:'benchTop',rest:180,bar:true,hint:'New grip: set up like the old one (tip of your thumb at the edge of the knurling), then slide each hand out one finger-width. That is about 1.5× shoulder width, the strongest width for most people. Forearms straight up and down when the bar touches your chest. Thumbs wrapped, bar low in your palm, wrists straight. Stop with 1–2 reps left.'},
    {name:'Bench press – back-off sets',label:'Bench press',sub:'Back-off sets',media:'Bench press',kind:'benchBack',rest:150,bar:true},
    {name:'Bench press – wide grip',label:'Bench press',sub:'Wide grip, last set',media:'Wide-grip bench',kind:'benchWide',rest:120,bar:true,hint:'Last bench set of the day. Hands wider than normal (middle fingers on the rings), lighter weight, 10–12 clean reps. Chest and shoulders, not triceps.'},
    {name:'Barbell row',sets:3,reps:'6–8',rest:150,hint:'Heavy and strict. Back feels off? Swap to a chest-supported row.'},
@@ -515,8 +515,8 @@ var WORKOUTS=[
    {name:'Decline sit-up',label:'Decline sit-up (plate behind head)',sets:2,reps:'10–15',rest:60,bw:true,dp:true,hint:'Hold the plate behind your head, elbows forward, chin slightly tucked. Your arms only hold the plate, never pull your head. Curl up one vertebra at a time and lower slowly. Log the plate’s weight.'},
    {name:'Cable crunch',sets:3,reps:'12–15',rest:60,hint:'V-bar. Round your back and crunch your ribs toward your hips.'}]},
  {key:'upperB',day:'Thu',name:'Upper B',about:'One heavy bench set, then volume',ex:[
-   {name:'Bench press – heavy set',label:'Bench press',sub:'Heavy set',media:'Bench press',kind:'benchHeavy',rest:180,bar:true,hint:'Normal grip: tip of your thumb on the dashed part of the bar, thumb tucked around it.'},
-   {name:'Bench press – volume',label:'Bench press',sub:'Volume sets',media:'Bench press',kind:'benchVol',rest:150,bar:true,hint:'Normal grip, two hard sets of 6–8. Same weight both sets.'},
+   {name:'Bench press – heavy set',label:'Bench press',sub:'Heavy set',media:'Bench press',kind:'benchHeavy',rest:180,bar:true,hint:'New grip: set up like the old one (tip of your thumb at the edge of the knurling), then slide each hand out one finger-width. That is about 1.5× shoulder width, the strongest width for most people. Forearms straight up and down when the bar touches your chest. Thumbs wrapped, bar low in your palm, wrists straight. Stop with 1–2 reps left.'},
+   {name:'Bench press – volume',label:'Bench press',sub:'Volume sets',media:'Bench press',kind:'benchVol',rest:150,bar:true,hint:'New grip (one finger-width wider per hand than the old thumb-tip grip), two hard sets of 6–8. Same weight both sets.'},
    {name:'Bench press – wide grip',label:'Bench press',sub:'Wide grip, last set',media:'Wide-grip bench',kind:'benchWide',rest:120,bar:true,hint:'Last bench set of the day. Hands wider than normal (middle fingers on the rings), lighter weight, 10–12 clean reps.'},
    {name:'Lat pulldown',sets:3,reps:'10–12',rest:105,hint:'Use the same machine every week (the black-room one) so the numbers line up.'},
    {name:'Incline DB press',sets:2,reps:'6–8',rest:120,hint:'Two hard sets. Log the weight of one dumbbell.'},
@@ -583,7 +583,7 @@ function lbs(n){return Math.round(n).toLocaleString('en-CA')}
 var LS={bad:false,get:function(k,d){var v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){LS.keep(k,v);return d}},
  keep:function(k,v){if(v==null)return;LS.bad=true;try{if(localStorage.getItem(k+'.unreadable')==null)localStorage.setItem(k+'.unreadable',v);}catch(e){/* phone storage full: nothing more we can do here */}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 var K={drafts:P+'.drafts',sessions:P+'.sessions',bw:P+'.bw',checks:P+'.checks',seeded:P+'.seeded',hint:P+'.hideInstall'};
-var APP_VERSION='5.13 (Dec 2)';
+var APP_VERSION='5.14 (Dec 2)';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= targets ================= */
@@ -643,6 +643,11 @@ function whyText(last,w,bw){
   return 'Last time '+did+'. '+(w===last.w?'You already went up this week, so same weight.':'Up 5 lbs this week.')+offDay(last);
 }
 function sinceReset(){return PROF&&PROF.setAt?PROF.setAt:'';}
+/* Bench only: the later of the Settings reset and the new-grip restart (CFG.grip, if this build has one). */
+/* A day before the restart still gets its targets from the old logs, so past days read the way they did. */
+function benchSince(before){var s=sinceReset(),g=CFG.grip;return g&&g.since>s&&(!before||before>g.since)?g.since:s;}
+function gripStart(before){var g=CFG.grip;return g&&benchSince(before)===g.since?g:null;}
+var GRIP_NOTE='New grip restart: about 85% of your max, so it should feel easy. Leave 2 reps in the tank.';
 
 /* Heavy bench days: Monday's top set and Thursday's heavy set are one chain. Each one is 5 lbs more than
    the last heavy bench you did, whichever day it was (210 Thu -> 215 Mon -> 220 Thu ...).
@@ -666,11 +671,13 @@ function topTarget(lift,wi,before){
   var rw=roadWeek(wi),kind=lift==='bench'?'benchTop':'squatTop',plan=rw?rw[kind]:null;
   if(plan&&(plan.done||plan.easy))return plan;
   var names=lift==='bench'?HEAVY_BENCH:['Squat – top set','Squat'];
-  var last=lastWorking(names,before,sinceReset());
+  var g=lift==='bench'?gripStart(before):null;
+  var last=lastWorking(names,before,lift==='bench'?benchSince(before):sinceReset());
+  if(!last&&g)return {w:g.top,reps:'4–5',sets:1,grip:true,extra:GRIP_NOTE};
   if(!last)return plan||{w:lift==='bench'?B0:S0,reps:'5',sets:1};
   var w=lift==='bench'?last.w+5:plusFive(last,wi);
   w+=5*daysToCome(lift,last,before);
-  var t={w:w,reps:plan?plan.reps:'3–5',sets:1,auto:true,from:last};
+  var t={w:w,reps:g?'4–5':plan?plan.reps:'3–5',sets:1,auto:true,from:last,grip:!!g};
   if(plan&&plan.extra)t.extra='If '+t.w+' lbs flies up, try '+(t.w+10)+' lbs × 1–3 with a spotter.';
   return t;
 }
@@ -684,14 +691,18 @@ function benchWhy(top){
    Bench gets 3 back-off sets, squat 2. */
 function backTarget(lift,top,before,wi){
   var reps='6–8',sets=lift==='bench'?3:2;
-  var last=lastWorking([lift==='bench'?'Bench press – back-off sets':'Squat – back-off sets'],before,sinceReset());
+  var g=lift==='bench'?gripStart(before):null;
+  var last=lastWorking([lift==='bench'?'Bench press – back-off sets':'Squat – back-off sets'],before,lift==='bench'?benchSince(before):sinceReset());
+  if(!last&&g)return {w:g.back,reps:reps,sets:sets,why:'New grip restart: lighter than before, about 80% of your max.'};
   if(!last)return {w:r5(top.w*0.85),reps:reps,sets:sets,why:'First time: about 85% of your top set.'};
   var w=plusFive(last,wi);
   return {w:w,reps:reps,sets:sets,why:whyText(last,w)};
 }
 /* Thursday volume bench, normal grip, 2 × 6–8: last volume weight + 5. */
 function volTarget(top,before,wi){
-  var last=lastWorking(['Bench press – volume'],before,sinceReset());
+  var g=gripStart(before);
+  var last=lastWorking(['Bench press – volume'],before,benchSince(before));
+  if(!last&&g)return {w:g.back,reps:'6–8',sets:2,why:'New grip restart: lighter than before, about 80% of your max.'};
   if(!last)return {w:r5(top.w*0.85),reps:'6–8',sets:2,why:'First time: about 85% of your top set.'};
   var w=plusFive(last,wi);
   return {w:w,reps:'6–8',sets:2,why:whyText(last,w)};
@@ -712,7 +723,7 @@ function resolveEx(ex,wi,before){
     else if(rw&&rw.deload)t=rw[ex.kind];
     else if(ex.kind==='benchVol'){t=volTarget(top,before,wi);why=t.why;}
     else if(ex.kind==='benchWide'){t=wideTarget(top,before,wi);why=t.why;}
-    else if(ex.kind==='benchHeavy'){t={w:top.w,reps:'3',sets:1};why=benchWhy(top);}
+    else if(ex.kind==='benchHeavy'){t={w:top.w,reps:top.grip?'4–5':'3',sets:1,extra:top.auto?'':top.extra};why=benchWhy(top);}
     else{t=backTarget(lift,top,before,wi);why=t.why;}
     if(t.extra)why=(why?why+' ':'')+t.extra;
     if(why)r.hint=(r.hint?r.hint+' ':'')+why;
