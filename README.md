@@ -11,14 +11,16 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 - Shayan: https://ekindeveci1907.github.io/road-to-3-plates/shayan/ (folder `shayan/` in this repo)
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
 
-## The plan (v6.0, Dec 2)
+## The plan (v6.3, Dec 2)
 Rebuilt from a research audit of the whole routine. Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B, same as before, with fewer and better-placed sets.
 Every row shows the exact weight, the reps and a target effort. RPE is how hard a set felt out of 10: 10 = nothing left, 9 = 1 rep left, 8 = 2 reps left.
 
 - Mon Upper A: bench top set, paused (1 × 3 at RPE 8) → paused back-off sets (3 × 5 at RPE 7–8) → weighted pull-ups 3 × 6–8 → incline dumbbell press 3 × 8–10 → chest-supported row 3 × 8–10 → dumbbell lateral raise 3 × 12–15 → reverse pec deck 2 × 12–15 → overhead rope extension 3 × 8–12 → incline dumbbell curl 3 × 8–12
 - Wed Lower A: squat top set (1 × 4 at RPE 8) → back-off sets (2 × 6 at RPE 7) → barbell Romanian deadlift 3 × 6–8 → seated leg curl 3 × 8–12 → leg extension 2 × 10–12 → seated calf raise 3 × 10–15 → cable lateral raise 3 × 12–20 → cable crunch 3 × 10–15
 - Thu Upper B: bench volume sets (4 × 6 at RPE 7–8) → close-grip bench 3 × 6–8 → lat pulldown 3 × 8–12 → close-grip cable row 2 × 10–12 → cable fly 3 × 10–15 → dumbbell lateral raise 3 × 12–15 → EZ-bar incline skull crusher 3 × 8–12 → EZ-bar curl 3 × 8–10
-- Fri Lower B: barbell lunge 3 × 8 → hip thrust 2 × 8–10 → seated leg curl 3 × 8–12 → leg extension 3 × 10–12 → single-arm lat pulldown 2 × 10–12 → cable lateral raise 3 × 12–20 → rope face pull 2 × 12–15 → dumbbell hammer curl 2 × 10–12 → cable crunch 2 × 10–15
+- Fri Lower B: barbell lunge 3 × 8 → hip thrust 2 × 8–10 → seated leg curl 3 × 8–12 → leg extension 3 × 10–12 → standing calf raise 3 × 8–12 → single-arm lat pulldown 2 × 10–12 → cable lateral raise 3 × 12–20 → rope face pull 2 × 12–15 → dumbbell hammer curl 2 × 10–12 → cable crunch 2 × 10–15
+
+v6.3 (same day, after a second verification pass that kept everything else): standing calf raise added on Friday, because the seated raise mostly trains the soleus.
 
 What changed from v5: the wide-grip bench set, Friday shoulder press, dips, archer pull, shrugs, back extensions, decline sit-ups, pushdowns, the Bayesian and African curls, the abductor, the low-to-high fly and the barbell row are out. Paused bench, close-grip bench, the chest-supported row, the single-arm lat pulldown and the hammer curl are in. Side delts went from 5–6 sets a week to 12. Dips are a swap for close-grip bench.
 
@@ -29,14 +31,18 @@ Every exercise card shows what the movement looks like (`howBlock`, v6.2): the s
 ## How targets work (the RPE calculator)
 The number in grey in the weight box is the weight to use. Ticking a set without typing logs that weight and the target reps.
 - Starting weights: logs from before Dec 2 (`PLAN6`) only set where each exercise starts. The app takes the best set from your last three sessions of it, works out an estimated max, and turns that into the weight that should reach the top of the rep range at the target effort (`rpeLoad`). My copy also has first weights from the audit for some rows (`CFG.first`: bench 230, squat 240, close-grip 170, pull-ups +35 and so on); friends' copies use the calculator for everything.
-- Bench and squat top sets: after each set you tap the RPE you felt. RPE 8 or easier (or no RPE tapped) → 5 lbs more next week. RPE 8.5–9 → same weight. Over RPE 9 or a missed rep → 10 lbs less.
-- Back-off and volume sets: up 5 lbs when every set got its reps at RPE 7.5 or easier, 5 lbs less when a set fell 2 reps short or went over RPE 9, otherwise the same weight. Their first weight is a share of the top set (paused back-offs 89%, Thursday volume 85%, squat back-offs 90%).
+- Bench and squat top sets: after each set you tap the RPE you felt. RPE 8 or easier → 5 lbs more next week. RPE 8.5–9, or no RPE tapped → same weight. Over RPE 9 or a missed rep → 10 lbs less.
+- Back-off and volume sets: up 5 lbs when every set got its reps at RPE 7.5 or easier, 5 lbs less when a set fell 2 reps short or went over RPE 9, otherwise (or with no RPE tapped) the same weight. Their first weight is a share of the top set (paused back-offs 89%, Thursday volume 85%, squat back-offs 90%).
 - Everything else (double progression): same weight until every set hits the top of the rep range, then up 5 lbs. If the first set falls under the bottom of the range, 5 lbs less.
+- Light weights go reps first: under 50 lbs, 5 lbs is more than a 10% jump (20 to 25 is 25%), so every set has to go 5 reps past the top of the range before the weight goes up. The card shows the stretched range.
+- Monday bench cycle (`cycleWeek`, 13 weeks from Dec 7): weeks 1–6 a paused triple at RPE 8 with back-offs 3 × 5, weeks 7–12 a double at RPE 8 with back-offs 3 × 4, week 13 one single at RPE 9 with no back-off row. When the reps change, the new weight comes from the estimated max of the last session.
+- Pivot week (`pivotWeeks`): when the bench estimated max from the Monday top set drops two Mondays in a row, the next week has one set fewer on every exercise and bench about 10% lighter. That week isn't used for the next targets.
+- Rest: a rest under 1:30 becomes 1:30 when a set falls more than 3 reps below the first set.
 - A bench or squat row stays open after its last set until the RPE is tapped, then the next exercise opens.
 - The RPE is saved with the set and is the last column (`rpe`) of the CSV export. Older exports without it still restore.
 - "Last time" shows the most recent time you did that exercise, any day. A skipped day (only 0 × 0 sets or just a note) doesn't count.
 - Progress: the 315 date is the earliest it could be if every Monday top set went up 5 lbs. It is not a forecast.
-- No deload weeks. The Monday top set drops 10 lbs by itself after a miss.
+- No fixed deload weeks. The Monday top set drops 10 lbs by itself after a miss, and a pivot week only happens when the numbers call for it.
 
 ## RPE tab (v6.2)
 A reference page in place of the old Stats tab (which is gone). It only reads, it never saves.

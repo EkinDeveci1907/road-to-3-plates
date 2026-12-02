@@ -13,7 +13,7 @@ PLAN = {
                "Seated calf raise", "Cable lateral raise", "Cable crunch"],
     "upperB": ["Bench press – volume", "Close-grip bench press", "Lat pulldown", "Close-grip seated cable row",
                "Cable fly", "DB lateral raise", "EZ-bar incline skull crusher", "Barbell / EZ-bar curl"],
-    "lowerB": ["Barbell lunge", "Hip thrust", "Seated leg curl", "Leg extension", "Single-arm lat pulldown",
+    "lowerB": ["Barbell lunge", "Hip thrust", "Seated leg curl", "Leg extension", "Standing calf raise", "Single-arm lat pulldown",
                "Cable lateral raise", "Rope face pull", "Hammer curl", "Cable crunch"],
 }
 CUT = ["Bench press – wide grip", "Bench press – heavy set", "DB shoulder press", "Weighted dips", "Cable archer pull",
@@ -168,7 +168,7 @@ def test_bench_day_shows_the_grip_drawing_once(open_app, copy, today):
 
 
 @pytest.mark.system
-@pytest.mark.parametrize("today, cards", [("2026-12-07", 9), ("2026-12-09", 8), ("2026-12-03", 8), ("2026-12-04", 9)])
+@pytest.mark.parametrize("today, cards", [("2026-12-07", 9), ("2026-12-09", 8), ("2026-12-03", 8), ("2026-12-04", 10)])
 def test_every_exercise_card_shows_start_and_end_photos_and_steps(open_app, today, cards):
     # Arrange: one day of each workout
     app = open_app("eko", sessions=[], today=today)
@@ -184,4 +184,26 @@ def test_every_exercise_card_shows_start_and_end_photos_and_steps(open_app, toda
     assert labels == ["Start", "End"] * (cards - repeats)
     for k in range(cards):
         assert hows.nth(k).locator("li").count() >= 2
+    assert app.errors == []
+
+
+@pytest.mark.system
+def test_short_rest_becomes_90_seconds_when_reps_fall_by_more_than_3(open_app):
+    # Arrange: Thursday, dumbbell lateral raises (1 minute rest)
+    app = open_app("eko", sessions=[], today="2026-12-03")
+    page = app.page
+    card = page.locator(".ex", has_text="Dumbbell lateral raise").first
+    card.locator(".ex__head").click()
+    rows = card.locator(".set")
+
+    # Act: 15 reps, then only 10
+    rows.nth(0).locator('input[data-f="r"]').fill("15")
+    rows.nth(0).locator('[data-act="check"]').click()
+    first = page.locator("#timer").inner_text()
+    rows.nth(1).locator('input[data-f="r"]').fill("10")
+    rows.nth(1).locator('[data-act="check"]').click()
+    second = page.locator("#timer").inner_text()
+
+    # Assert
+    assert "1:00" in first and "1:30" in second
     assert app.errors == []
