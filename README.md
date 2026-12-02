@@ -24,6 +24,7 @@ What changed from v5: the wide-grip bench set, Friday shoulder press, dips, arch
 
 Bench grip (since Dec 2): one finger-width wider per hand than the old grip (thumb tip at the edge of the knurling), about 1.5× shoulder width.
 The first bench row of each bench day shows a drawing of the old and new hand position on the bar, with the set-up steps under it (`gripBlock`). Close-grip bench: index fingers where the knurling starts.
+Every exercise card shows two photos of the movement (start and end position, fading between them) with a one-line form cue, v6.1. The same picture is behind How to.
 
 ## How targets work (the RPE calculator)
 The number in grey in the weight box is the weight to use. Ticking a set without typing logs that weight and the target reps.

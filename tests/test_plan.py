@@ -178,3 +178,20 @@ def test_bench_day_shows_the_grip_drawing_once(open_app, copy, today):
     assert grip.locator("svg").count() == 1
     assert "one finger short of the ring" in grip.inner_text()
     assert app.errors == []
+
+
+@pytest.mark.system
+@pytest.mark.parametrize("today, cards", [("2026-12-07", 9), ("2026-12-09", 8), ("2026-12-03", 8), ("2026-12-04", 9)])
+def test_every_exercise_card_shows_a_picture_of_the_movement(open_app, today, cards):
+    # Arrange: one day of each workout
+    app = open_app("eko", sessions=[], today=today)
+
+    # Act
+    count = app.page.locator("li.ex[data-ex]").count()
+    pictures = app.page.locator("li.ex[data-ex] figure.loop").count()
+    repeats = 1 if today in ("2026-12-07", "2026-12-09") else 0   # the back-off row doesn't repeat the bench or squat picture
+
+    # Assert
+    assert count == cards
+    assert pictures == cards - repeats
+    assert app.errors == []
