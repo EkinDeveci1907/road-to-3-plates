@@ -85,7 +85,7 @@ def test_sets_of_2_reps_or_fewer_do_not_count(open_app):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("reps, expected", [([12, 12, 11], 35), ([15, 15, 15], 40), ([10, 12, 12], 30)])
+@pytest.mark.parametrize("reps, expected", [([12, 12, 11], 35), ([15, 15, 15], 35), ([20, 20, 20], 40), ([10, 12, 12], 30)])
 def test_small_lifts_earn_the_next_5_lbs_with_reps(open_app, reps, expected):
     # Arrange: dumbbell lateral raise, 12-15 reps, done last week at 35 lbs
     app = open_app("eko", sessions=[
@@ -95,7 +95,8 @@ def test_small_lifts_earn_the_next_5_lbs_with_reps(open_app, reps, expected):
     # Act
     t = app.target("upperB", "DB lateral raise", THU)
 
-    # Assert: same weight until every set hits 15, then + 5; a first set under 12 means 5 lighter
+    # Assert: same weight until every set hits 15 and then 20 (5 lbs is a 14% jump here), then + 5;
+    # a first set under 12 means 5 lighter
     assert t["w"] == expected
 
 
@@ -175,7 +176,7 @@ def test_rpe_calculator_sets_the_start_from_the_best_recent_set(open_app):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("reps, rpe, expected", [(3, 8, 235), (3, 7, 235), (3, None, 235), (3, 8.5, 230), (3, 9, 230),
+@pytest.mark.parametrize("reps, rpe, expected", [(3, 8, 235), (3, 7, 235), (3, None, 230), (3, 8.5, 230), (3, 9, 230),
                                                  (3, 9.5, 220), (2, 9, 220), (1, None, 220)])
 def test_top_set_follows_the_reps_and_rpe_you_logged(open_app, reps, rpe, expected):
     # Arrange: Monday's paused top set was 230
@@ -187,12 +188,12 @@ def test_top_set_follows_the_reps_and_rpe_you_logged(open_app, reps, rpe, expect
     # Act
     top = app.target("upperA", "Bench press – top set", NEXT_MON)
 
-    # Assert: RPE 8 or easier goes up 5, 8.5-9 repeats, over 9 or a missed rep drops 10
+    # Assert: RPE 8 or easier goes up 5, 8.5-9 or no RPE tapped repeats, over 9 or a missed rep drops 10
     assert top["w"] == expected
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("reps, rpe, expected", [([6, 6, 6, 6], 7, 200), ([6, 6, 6, 6], 7.5, 200), ([6, 6, 6, 6], None, 200),
+@pytest.mark.parametrize("reps, rpe, expected", [([6, 6, 6, 6], 7, 200), ([6, 6, 6, 6], 7.5, 200), ([6, 6, 6, 6], None, 195),
                                                  ([6, 6, 6, 6], 8, 195), ([6, 6, 6, 5], 7, 195), ([6, 6, 5, 4], 8, 190),
                                                  ([6, 6, 6, 6], 9.5, 190)])
 def test_volume_sets_go_up_only_when_they_felt_easy(open_app, reps, rpe, expected):
@@ -269,3 +270,94 @@ def test_the_day_of_the_plan_change_is_already_on_the_new_plan(open_app):
 
     # Assert: the new plan's first weights, not last week's numbers plus 5
     assert (top["w"], back["w"], calves["w"]) == (240, 215, 125)
+
+
+def top_set(date, w, reps, rpe):
+    done = workout(date, "upperA", "Upper A", [("Bench press – top set", [(w, reps)]), ("Bench press – back-off sets", [(205, 5), (205, 5), (205, 5)])])
+    return with_rpe(done, rpe)
+
+
+@pytest.mark.unit
+def test_bench_cycle_goes_triples_doubles_single_then_triples_again(open_app):
+    # Arrange: week 6 (Jan 11) was a triple at 250, RPE 8, with back-offs at RPE 7.5
+    app = open_app("eko", sessions=[top_set("2027-01-11", 250, 3, 8)], today="2027-01-18")
+
+    # Act: week 7 is the first doubles week
+    top = app.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2027-01-18')")
+    back = app.page.evaluate("() => window.__r3p.mainTarget('benchBack', '2027-01-18')")
+
+    # Assert: 250 x 3 at RPE 8 is an estimated max of about 292; a double at RPE 8 off that is about 255.
+    # Back-offs go from 5 reps to 4.
+    assert (top["reps"], top["w"], top["rpe"]) == ("2", 255, "RPE 8")
+    assert (back["reps"], back["sets"]) == ("4", 3)
+    assert "Doubles block (week 7 of 13)" in top["why"]
+
+
+@pytest.mark.unit
+def test_week_13_is_one_heavy_single_with_no_back_off_sets(open_app):
+    # Arrange: week 12 (Feb 22) was a double at 265, RPE 8
+    app = open_app("eko", sessions=[top_set("2027-02-22", 265, 2, 8)], today="2027-03-01")
+
+    # Act
+    top = app.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2027-03-01')")
+    monday = app.page.locator("li.ex[data-ex] .ex__name").all_inner_texts()
+    after = open_app("eko", sessions=[top_set("2027-03-01", 280, 1, 9)], today="2027-03-08")
+    again = after.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2027-03-08')")
+
+    # Assert: a single at RPE 9, the back-off row is gone that day, and the next week is triples again
+    assert (top["reps"], top["rpe"]) == ("1", "RPE 9") and top["w"] == 280
+    assert len(monday) == 8 and not any("back-off" in m for m in monday)
+    assert (again["reps"], again["rpe"]) == ("3", "RPE 8") and again["w"] == 255
+    assert app.errors == [] and after.errors == []
+
+
+@pytest.mark.unit
+def test_pivot_week_after_the_bench_estimate_drops_two_mondays_in_a_row(open_app):
+    # Arrange: 235 x 3 at RPE 8, then the same weight at RPE 9, then at RPE 9.5: the estimate fell twice
+    hist = [top_set("2026-12-07", 235, 3, 8), top_set("2026-12-14", 235, 3, 9), top_set("2026-12-21", 235, 3, 9.5)]
+    app = open_app("eko", sessions=hist, today="2026-12-28")
+
+    # Act: Monday Dec 28 is the pivot week; Jan 4 is back to normal
+    top = app.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2026-12-28')")
+    back = app.page.evaluate("() => window.__r3p.mainTarget('benchBack', '2026-12-28')")
+    row = app.page.evaluate("""() => { const t = window.__r3p, d = '2026-12-28';
+        return t.resolveEx(t.workout('upperA').ex.find(x => x.name === 'Incline DB press'), t.weekIndex(d), d); }""")
+    light = top_set("2026-12-28", 205, 3, 6)
+    later = open_app("eko", sessions=hist + [light], today="2027-01-04")
+    normal = later.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2027-01-04')")
+    row_after = later.page.evaluate("""() => { const t = window.__r3p, d = '2027-01-04';
+        return t.resolveEx(t.workout('upperA').ex.find(x => x.name === 'Incline DB press'), t.weekIndex(d), d); }""")
+
+    # Assert: RPE 9.5 means 10 lbs off (225), then about 10% lighter for the pivot week; one set fewer everywhere.
+    # The week after starts from the last normal Monday, not from the light one.
+    assert top["w"] == 205 and "Pivot week" in top["why"]
+    assert back["sets"] == 2 and row["sets"] == 2
+    assert normal["w"] == 225 and "Pivot week" not in normal["why"]
+    assert row_after["sets"] == 3
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("reps, weight, shown", [([15, 15, 15], 20, "12–20"), ([20, 20, 20], 25, None), ([14, 13, 12], 20, None)])
+def test_light_dumbbells_earn_the_jump_with_reps_first(open_app, reps, weight, shown):
+    # Arrange: 20 lb lateral raises on the new plan (20 to 25 lbs is 25% more)
+    done = workout(MON, "upperA", "Upper A", [("DB lateral raise", [(20, r) for r in reps])])
+    app = open_app("eko", sessions=[done], today="2026-12-10")
+
+    # Act
+    rec = app.page.evaluate("""() => { const t = window.__r3p, d = '2026-12-10';
+        const r = t.resolveEx(t.workout('upperB').ex.find(x => x.name === 'DB lateral raise'), t.weekIndex(d), d);
+        return t.recommend(r, d); }""")
+
+    # Assert: at 15s the weight stays and the range stretches to 20; only all 20s move to 25
+    assert rec["w"] == weight
+    assert rec.get("reps") == shown
+
+
+@pytest.mark.unit
+def test_heavier_accessories_still_go_up_5_at_the_top_of_the_range(open_app):
+    # Arrange: 70 lb incline press, every set at 10 (5 lbs is 7% more, so no extra reps needed)
+    done = workout(MON, "upperA", "Upper A", [("Incline DB press", [(70, 10), (70, 10), (70, 10)])])
+    app = open_app("eko", sessions=[done], today=NEXT_MON)
+
+    # Act + Assert
+    assert app.target("upperA", "Incline DB press", NEXT_MON)["w"] == 75
