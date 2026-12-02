@@ -172,3 +172,19 @@ def test_logging_barbell_lunges_on_friday(open_app):
     lunge = [e for e in saved["exercises"] if e["name"] == "Barbell lunge"][0]
     assert lunge["sets"][0] == {"w": 95, "r": 8}
     assert app.errors == []
+
+
+@pytest.mark.system
+@pytest.mark.parametrize("copy", ["eko", "shayan"])
+def test_bench_day_shows_the_grip_drawing_once(open_app, copy):
+    # Arrange: Thursday Dec 3 is a bench day
+    app = open_app(copy, sessions=[], today="2026-12-03", storage=None if copy == "eko" else {"profile": {"bench": 135, "squat": 135, "start": [2026, 9, 26]}})
+
+    # Act
+    grip = app.page.locator("figure.grip")
+
+    # Assert: one drawing, on the first bench row, with the set-up steps
+    assert grip.count() == 1
+    assert grip.locator("svg").count() == 1
+    assert "one finger short of the ring" in grip.inner_text()
+    assert app.errors == []

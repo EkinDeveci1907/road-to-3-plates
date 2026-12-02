@@ -11,10 +11,14 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 - Shayan: https://ekindeveci1907.github.io/road-to-3-plates/shayan/ (folder `shayan/` in this repo)
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
 
-## The plan (v5.13)
+## The plan (v5.14)
 Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B: every muscle twice a week. Big compound lifts get 2–3 hard sets of 6–8; isolation work gets 2–3 sets.
 Bench keeps 4–5 sets: Monday top set + 3 back-off sets + 1 wide-grip set; Thursday heavy set + 2 volume sets + 1 wide-grip set.
 The wide-grip set is always the last bench set: lighter, 10–12 reps.
+
+Bench grip (since Dec 2, v5.14): one finger-width wider per hand than the old grip (thumb tip at the edge of the knurling), about 1.5× shoulder width.
+The first bench row of each bench day shows a drawing of the old and new hand position on the bar, with the set-up steps under it (`gripBlock`).
+In my copy the bench restarted lighter on that grip: top/heavy set from 225 for 4–5 reps, back-off and volume sets from 205. Bench logs from before Dec 2 no longer set those targets (`CFG.grip`). Friends' copies only get the new grip cue, their numbers carry on.
 
 Order rules: the day's big lift first, then push and pull take turns so nothing is already burnt out before its next hard lift,
 then isolation, with biceps and triceps alternating at the end.

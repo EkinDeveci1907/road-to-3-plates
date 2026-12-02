@@ -177,3 +177,57 @@ def test_friends_have_no_deload_week_either(open_app, copy):
     # Assert: full sets, no deload hint
     assert row["sets"] == 3
     assert "Deload" not in row["hint"]
+
+
+OLD_GRIP = [
+    workout("2026-11-26", "upperB", "Upper B", [("Bench press – heavy set", [(250, 3)]), ("Bench press – volume", [(215, 6), (215, 6)])]),
+    workout("2026-11-30", "upperA", "Upper A", [("Bench press – top set", [(255, 1)]), ("Bench press – back-off sets", [(215, 6), (215, 6)])]),
+]
+
+
+@pytest.mark.unit
+def test_new_grip_restarts_bench_lighter_from_dec_2(open_app):
+    # Arrange: the last heavy benches on the old grip were 250 x 3 and 255 x 1
+    app = open_app("eko", sessions=OLD_GRIP, today="2026-12-03")
+
+    # Act
+    heavy = app.target("upperB", "Bench press – heavy set", "2026-12-03")
+    volume = app.target("upperB", "Bench press – volume", "2026-12-03")
+    top = app.target("upperA", "Bench press – top set", "2026-12-07")
+    back = app.target("upperA", "Bench press – back-off sets", "2026-12-07")
+
+    # Assert: the old-grip numbers no longer set the targets
+    assert heavy["w"] == 225
+    assert volume["w"] == 205
+    assert top["w"] == 225
+    assert back["w"] == 205
+    assert "New grip restart" in heavy["why"]
+
+
+@pytest.mark.unit
+def test_new_grip_chain_goes_up_from_the_first_new_grip_set(open_app):
+    # Arrange: Thursday Dec 3 was the first day on the new grip
+    first = workout("2026-12-03", "upperB", "Upper B", [("Bench press – heavy set", [(225, 5)]), ("Bench press – volume", [(205, 8), (205, 8)])])
+    app = open_app("eko", sessions=OLD_GRIP + [first], today="2026-12-07")
+
+    # Act
+    top = app.target("upperA", "Bench press – top set", "2026-12-07")
+    volume = app.target("upperB", "Bench press – volume", "2026-12-10")
+
+    # Assert: 5 more than the first new-grip set, not 5 more than the old 250
+    assert top["w"] == 230
+    assert volume["w"] == 210
+
+
+@pytest.mark.unit
+def test_friends_keep_their_own_bench_numbers(open_app):
+    # Arrange: a friend's copy has no grip restart, only the new grip cue
+    app = open_app("shayan", sessions=OLD_GRIP, today="2026-12-03", storage={"profile": {"bench": 135, "squat": 135, "start": [2026, 9, 26]}})
+
+    # Act
+    heavy = app.target("upperB", "Bench press – heavy set", "2026-12-03")
+
+    # Assert
+    assert heavy["w"] == 255
+    assert "one finger-width" in heavy["why"]
+    assert "restart" not in heavy["why"]
