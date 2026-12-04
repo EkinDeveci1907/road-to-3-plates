@@ -25,7 +25,7 @@ v6.3 (same day, after a second verification pass that kept everything else): sta
 What changed from v5: the wide-grip bench set, Friday shoulder press, dips, archer pull, shrugs, back extensions, decline sit-ups, pushdowns, the Bayesian and African curls, the abductor, the low-to-high fly and the barbell row are out. Paused bench, close-grip bench, the chest-supported row, the single-arm lat pulldown and the hammer curl are in. Side delts went from 5–6 sets a week to 12. Dips are a swap for close-grip bench.
 
 Bench grip (since Dec 2): one finger-width wider per hand than the old grip (thumb tip at the edge of the knurling), about 1.5× shoulder width.
-The first bench row of each bench day shows a drawing of the old and new hand position on the bar, with the set-up steps under it (`gripBlock`). Close-grip bench: index fingers where the knurling starts.
+The first bench row of each bench day shows a reminder card (`gripBlock`, v6.3.2): at the bottom, forearms perpendicular to the floor. It replaced the grip drawing. Close-grip bench: index fingers where the knurling starts.
 Every exercise card shows what the movement looks like (`howBlock`, v6.2): the start and end photo side by side, labelled, with numbered steps under them, in the same card style as the grip drawing. The photos don't fade into each other, so both show with Reduce Motion on. Each exercise's steps are in `WORKOUTS` (`steps`). The same block is behind How to.
 
 ## How targets work (the RPE calculator)

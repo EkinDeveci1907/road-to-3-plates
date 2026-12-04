@@ -153,17 +153,17 @@ def test_rpe_survives_a_csv_export_and_restore(open_app):
 
 @pytest.mark.system
 @pytest.mark.parametrize("copy, today", [("eko", "2026-12-03"), ("eko", "2026-12-07"), ("shayan", "2026-12-03")])
-def test_bench_day_shows_the_grip_drawing_once(open_app, copy, today):
+def test_bench_day_shows_the_forearm_reminder_once(open_app, copy, today):
     # Arrange: Thursday Dec 3 and Monday Dec 7 are bench days
     app = open_app(copy, sessions=[], today=today, storage=None if copy == "eko" else FRIEND)
 
     # Act
-    grip = app.page.locator("figure.grip")
+    grip = app.page.locator(".grip")
 
-    # Assert: one drawing, on the first bench row, with the set-up steps
+    # Assert: one reminder, on the first bench row, and the old drawing is gone
     assert grip.count() == 1
-    assert grip.locator("svg").count() == 1
-    assert "one finger short of the ring" in grip.inner_text()
+    assert grip.locator("svg").count() == 0
+    assert "forearms are perpendicular to the floor" in grip.inner_text()
     assert app.errors == []
 
 
