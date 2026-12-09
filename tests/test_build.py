@@ -7,7 +7,8 @@ import pytest
 
 from conftest import REPO, build_friend
 
-FRIENDS_IN_THIS_REPO = [("Shayan", "shy", "shy", "shayan"), ("Pavle", "pav", "pav", "pavle")]
+FRIENDS_IN_THIS_REPO = [("Ahmed", "tpf", "ahm", "ahmed"), ("Shayan", "shy", "shy", "shayan"), ("Pavle", "pav", "pav", "pavle")]
+FRIEND_FOLDERS = [f[3] for f in FRIENDS_IN_THIS_REPO]
 
 
 def sw_number(path):
@@ -33,13 +34,13 @@ def test_building_twice_gives_the_same_files(tmp_path):
 
 
 @pytest.mark.build
-@pytest.mark.parametrize("folder", ["shayan", "pavle"])
+@pytest.mark.parametrize("folder", FRIEND_FOLDERS)
 def test_friend_service_worker_version_follows_the_main_one(folder):
     assert sw_number(REPO / folder / "sw.js") == sw_number(REPO / "sw.js")
 
 
 @pytest.mark.build
-@pytest.mark.parametrize("folder", ["shayan", "pavle"])
+@pytest.mark.parametrize("folder", FRIEND_FOLDERS)
 def test_friend_copies_have_none_of_ekos_data(folder):
     html = (REPO / folder / "index.html").read_text()
     assert "Eko" not in html
@@ -48,7 +49,7 @@ def test_friend_copies_have_none_of_ekos_data(folder):
 
 
 @pytest.mark.build
-@pytest.mark.parametrize("folder", [".", "shayan", "pavle"])
+@pytest.mark.parametrize("folder", [".", *FRIEND_FOLDERS])
 def test_the_app_script_has_no_syntax_errors(tmp_path, folder):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
@@ -59,9 +60,10 @@ def test_the_app_script_has_no_syntax_errors(tmp_path, folder):
 
 
 @pytest.mark.build
-def test_offline_files_all_exist():
-    # Assert: every file the service worker saves for offline use is really in the repo
-    sw = (REPO / "sw.js").read_text()
+@pytest.mark.parametrize("folder", [".", *FRIEND_FOLDERS])
+def test_offline_files_all_exist(folder):
+    # Assert: every file the service worker saves for offline use is really in that copy's folder
+    sw = (REPO / folder / "sw.js").read_text()
     shell = re.findall(r"'\./([^']*)'", re.search(r"const SHELL = \[(.*?)\];", sw).group(1))
     for f in shell:
-        assert f == "" or (REPO / f).exists(), f
+        assert f == "" or (REPO / folder / f).exists(), f"{folder}/{f}"
