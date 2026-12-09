@@ -68,16 +68,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build Ahmed's copies (his repo gets these files after the merge)
+      - name: Every friend's copy in this repo matches a fresh build
         run: |
-          for spec in "ahm Ahmed" "tpf 3-plates"; do
+          for spec in "Ahmed tpf ahm ahmed" "Shayan shy shy shayan" "Pavle pav pav pavle"; do
             set -- $spec
-            mkdir -p "dist/$2"
-            python3 tools/make-friend.py Ahmed tpf "$1" "dist/$2/index.html" "dist/$2/sw.js" "dist/$2/manifest.webmanifest" --old-link
-            cp icon-*.png "dist/$2/"
+            mkdir -p "dist/$4"
+            python3 tools/make-friend.py "$1" "$2" "$3" "dist/$4/index.html" "dist/$4/sw.js" "dist/$4/manifest.webmanifest"
+            for f in index.html sw.js manifest.webmanifest; do cmp "dist/$4/$f" "$4/$f"; done
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: ahmed-copies-${{ github.sha }}
+          name: friend-copies-${{ github.sha }}
           path: dist/
           retention-days: 7

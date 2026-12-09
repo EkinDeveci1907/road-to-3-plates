@@ -5,8 +5,8 @@ Every copy is the same code. A friend's build differs only in the name at the to
 storage prefix (so two people on the same phone never mix numbers), a setup screen on first
 open instead of Eko's pre-loaded numbers and logs, and its own service-worker cache name.
 
-    python3 tools/make-friend.py Ahmed  tpf ahm ../ahmed/index.html  ../ahmed/sw.js  ../ahmed/manifest.webmanifest --old-link
-    python3 tools/make-friend.py Shayan shy shy shayan/index.html    shayan/sw.js    shayan/manifest.webmanifest
+    python3 tools/make-friend.py Ahmed  tpf ahm ahmed/index.html  ahmed/sw.js  ahmed/manifest.webmanifest
+    python3 tools/make-friend.py Shayan shy shy shayan/index.html shayan/sw.js shayan/manifest.webmanifest
 
 After building, run the tests (pytest) before pushing.
 """
@@ -14,7 +14,6 @@ import re
 import sys
 
 name, prefix, cache, out_html, out_sw, out_manifest = sys.argv[1:7]
-old_link = '--old-link' in sys.argv[7:]
 slug = name.lower()
 s = open('index.html', encoding='utf-8').read()
 
@@ -49,12 +48,6 @@ rep("'Horizontal calf raise'", "'Horizontal calf raise'")  # sanity: media table
 # ---- his own file names ----
 rep("'road-to-3-plates-workouts-'", f"'{slug}-workouts-'")
 rep("'road-to-3-plates-backup-'", f"'{slug}-backup-'")
-
-# ---- Ahmed's old link tells him where the new one is ----
-if old_link:
-    rep("aria-label=\"Dismiss tip\">×</button></div>';\n",
-        "aria-label=\"Dismiss tip\">×</button></div>';\n"
-        "  if(location.pathname.indexOf('/3-plates/')===0)return '<div class=\"tip\"><p>Your app has a new link: <a href=\"https://ekindeveci1907.github.io/Ahmed/\" style=\"color:inherit\"><b>ekindeveci1907.github.io/Ahmed</b></a>. To move your workouts, open Settings (the gear at the top), tap <b>Back up now</b> and save the file. Then open the new link in Safari, add it to your Home Screen, and tap <b>Restore</b>.</p></div>';\n")
 
 assert "r235" not in s, 'an r235 key slipped through'
 assert "Eko" not in s, 'Eko-specific text slipped through'

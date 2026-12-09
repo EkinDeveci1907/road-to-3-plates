@@ -16,8 +16,7 @@ def test_every_copy_opens_without_errors(open_app, copy):
     if copy == "eko":
         assert "Lower A" in body  # Wednesday's workout
     else:
-        name = "Ahmed" if copy.startswith("ahmed") else copy.capitalize()
-        assert name in app.page.title()
+        assert copy.capitalize() in app.page.title()
         assert "Eko" not in body
 
 

@@ -7,7 +7,7 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 
 ## Links
 - Me: https://ekindeveci1907.github.io/road-to-3-plates/
-- Ahmed: https://ekindeveci1907.github.io/Ahmed/ (repo `ahmed`; old link `3-plates` just points there)
+- Ahmed: https://ekindeveci1907.github.io/road-to-3-plates/ahmed/ (folder `ahmed/` in this repo)
 - Shayan: https://ekindeveci1907.github.io/road-to-3-plates/shayan/ (folder `shayan/` in this repo)
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
 
@@ -67,14 +67,13 @@ Every copy is built from this repo's `index.html`. A change goes like this:
 1. Make a branch. Edit `index.html`, bump `APP_VERSION` in it and `VERSION` in `sw.js` (phones only update when `sw.js` changes).
 2. Rebuild the friends' copies (one codebase, different name and storage prefix):
 
+       python3 tools/make-friend.py Ahmed  tpf ahm ahmed/index.html ahmed/sw.js ahmed/manifest.webmanifest
        python3 tools/make-friend.py Shayan shy shy shayan/index.html shayan/sw.js shayan/manifest.webmanifest
        python3 tools/make-friend.py Pavle  pav pav pavle/index.html pavle/sw.js pavle/manifest.webmanifest
-       python3 tools/make-friend.py Ahmed  tpf ahm ../ahmed/index.html ../ahmed/sw.js ../ahmed/manifest.webmanifest --old-link
-       python3 tools/make-friend.py Ahmed  tpf tpf ../3-plates/index.html ../3-plates/sw.js ../3-plates/manifest.webmanifest --old-link
 
 3. Run the tests: `pip install -r requirements-dev.txt && python -m playwright install chromium && pytest`
 4. Push the branch and open a pull request. CI (`.github/workflows/ci.yml`) runs lint → test → build. Merge only when it's green.
-   GitHub Pages publishes `main` about a minute later. Then push the rebuilt files to the `ahmed` and `3-plates` repos.
+   GitHub Pages publishes `main` about a minute later. Every copy is in this repo, so that's the whole release.
 
 ```mermaid
 flowchart LR
@@ -85,7 +84,7 @@ flowchart LR
 ```
 
 ## Tests
-`pytest` runs the real app in a headless Chrome at iPhone size, against all five copies (Ahmed's two are built fresh for the run).
+`pytest` runs the real app in a headless Chrome at iPhone size, against all four copies.
 The page gets a test hook (`window.R3P_TEST`, at the end of `index.html`) that hands the tests the app's own functions; on a phone it's never set.
 The Google Sheet file (`logs.json`) and exercise photos are stubbed out, so tests only see their own workouts.
 
@@ -96,6 +95,7 @@ The Google Sheet file (`logs.json`) and exercise photos are stubbed out, so test
 - `tests/test_copies.py` (system): every copy opens clean, each person only sees their own workouts, logging and saving a set, an update never touches saved workouts.
 - `tests/test_after_block.py` (system): week 12 and later, the rolling top-set list, the Today fixes from v5.12.
 - `tests/test_build.py` (build): committed friend copies match a fresh build, no Eko data in them, the script parses, offline files exist.
+- `tests/test_offline.py` (system): when a copy's link goes down (404), the phone still opens its saved app, so the logs can be backed up.
 - `tests/test_real_backup.py`: restores a real phone export end to end. Skipped unless you run `R3P_BACKUP=path/to/export.csv pytest tests/test_real_backup.py`.
 
 Lint: `npm ci && npm run lint` (ESLint on the app script; errors block, code-smell warnings like very complex functions don't) and `ruff check tests tools`.
@@ -103,7 +103,7 @@ Known smell: the main click handler is one function with about 100 branches. Spl
 
 ## How the data is stored
 Each copy keeps its data in the phone's localStorage under its own prefix, because all copies live on the same website:
-`r235` (Eko), `tpf` (Ahmed, both links), `shy` (Shayan), `pav` (Pavle). Keys: `<prefix>.sessions`, `.bw` (body weight), `.checks`, `.drafts`, `.profile`.
+`r235` (Eko), `tpf` (Ahmed), `shy` (Shayan), `pav` (Pavle). Keys: `<prefix>.sessions`, `.bw` (body weight), `.checks`, `.drafts`, `.profile`.
 
 ```mermaid
 classDiagram
