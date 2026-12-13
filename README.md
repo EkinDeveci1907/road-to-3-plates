@@ -60,6 +60,7 @@ A reference page in place of the old Stats tab (which is gone). It only reads, i
 - Bench and squat rows show their own last sets when folded (the back-off row shows the back-off sets, not the top set). The date at the bottom can't be set to a day that hasn't happened.
 - Left open in the background and opened again on a new day, Today moves to that day (v5.8). A workout you're still logging past midnight stays on screen with its own date.
 - Missed a week (v6.4): if the last time you did an exercise is more than 10 days before the next time, a planned day for that workout went by in between and it wasn't logged, a weight that would have gone up stays the same the first time back, then goes up again the time after. A day you went but skipped the exercise (0 × 0) doesn't count as missed.
+- Beat the reps (v6.4): if the top set beats the planned reps by 2 or more at RPE 8 or easier, next time uses the RPE calculator instead of +5 lbs, never more than 20 lbs over last time.
 - Rest timer: silent. When rest is over it shows "Go" and highlights the next set (no beep).
 - Progress: weight-gain pace from weekly weigh-in averages, and a 315 countdown from the Monday top set.
 

@@ -817,6 +817,12 @@ function mainTarget(kind,before){
       else if(last.rpe==null){w=last.w;why=did+' No RPE was tapped, so the same weight again. Tap the RPE this time and it can go up.';}
       else if(last.rpe>8){w=last.w;why=did+' That was harder than RPE 8, so the same weight again.';}
       else if(missedWeek(m.names,last,before)){w=last.w;why=did+' '+MISSED_TXT;}
+      else if(last.maxR>=f.reps+2){
+        /* beat the planned reps by 2 or more at RPE 8 or easier (v6.4): the RPE calculator, not just +5, and never more than +20 */
+        var bx=last.w*(1+(last.maxR+10-last.rpe)/30),bw=Math.max(last.w+5,r5(rpeLoad(bx,f.reps,f.rir)));
+        w=Math.min(bw,last.w+20);
+        why=did+' That was '+last.maxR+' reps when the plan asked for '+f.reps+'. The RPE calculator puts '+f.reps+' at '+f.rpe+' at about '+bw+' lbs (estimated max '+Math.round(bx)+')'+(bw>w?', so up the most it goes at once, 20 lbs.':'.');
+      }
       else{w=last.w+5;why=did+' RPE 8 or easier, so up 5 lbs.';}
     }else{
       if(last.minR<f.reps-1||(last.rpe!=null&&last.rpe>9)){w=last.w-5;why=did+' '+(last.minR<f.reps-1?'A set fell short of '+f.reps+' reps':'That went over RPE 9')+', so 5 lbs lighter.';}
