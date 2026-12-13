@@ -10,6 +10,7 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 - Ahmed: https://ekindeveci1907.github.io/road-to-3-plates/ahmed/ (folder `ahmed/` in this repo)
 - Shayan: https://ekindeveci1907.github.io/road-to-3-plates/shayan/ (folder `shayan/` in this repo)
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
+- Abby: https://ekindeveci1907.github.io/road-to-3-plates/abby/ (folder `abby/` in this repo)
 
 ## The plan (v6.3, Dec 2)
 Rebuilt from a research audit of the whole routine. Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B, same as before, with fewer and better-placed sets.
@@ -58,6 +59,7 @@ A reference page in place of the old Stats tab (which is gone). It only reads, i
 - The last set of the workout doesn't start a rest timer; it says to tap End workout (v5.12). A set logged as 0 × 0 isn't counted as a set anywhere.
 - Bench and squat rows show their own last sets when folded (the back-off row shows the back-off sets, not the top set). The date at the bottom can't be set to a day that hasn't happened.
 - Left open in the background and opened again on a new day, Today moves to that day (v5.8). A workout you're still logging past midnight stays on screen with its own date.
+- Missed a week (v6.4): if the last time you did an exercise is more than 10 days before the next time, a planned day for that workout went by in between and it wasn't logged, a weight that would have gone up stays the same the first time back, then goes up again the time after. A day you went but skipped the exercise (0 × 0) doesn't count as missed.
 - Rest timer: silent. When rest is over it shows "Go" and highlights the next set (no beep).
 - Progress: weight-gain pace from weekly weigh-in averages, and a 315 countdown from the Monday top set.
 
@@ -70,6 +72,7 @@ Every copy is built from this repo's `index.html`. A change goes like this:
        python3 tools/make-friend.py Ahmed  tpf ahm ahmed/index.html ahmed/sw.js ahmed/manifest.webmanifest
        python3 tools/make-friend.py Shayan shy shy shayan/index.html shayan/sw.js shayan/manifest.webmanifest
        python3 tools/make-friend.py Pavle  pav pav pavle/index.html pavle/sw.js pavle/manifest.webmanifest
+       python3 tools/make-friend.py Abby   aby aby abby/index.html abby/sw.js abby/manifest.webmanifest
 
 3. Run the tests: `pip install -r requirements-dev.txt && python -m playwright install chromium && pytest`
 4. Push the branch and open a pull request. CI (`.github/workflows/ci.yml`) runs lint → test → build. Merge only when it's green.
@@ -103,7 +106,7 @@ Known smell: the main click handler is one function with about 100 branches. Spl
 
 ## How the data is stored
 Each copy keeps its data in the phone's localStorage under its own prefix, because all copies live on the same website:
-`r235` (Eko), `tpf` (Ahmed), `shy` (Shayan), `pav` (Pavle). Keys: `<prefix>.sessions`, `.bw` (body weight), `.checks`, `.drafts`, `.profile`.
+`r235` (Eko), `tpf` (Ahmed), `shy` (Shayan), `pav` (Pavle), `aby` (Abby). Keys: `<prefix>.sessions`, `.bw` (body weight), `.checks`, `.drafts`, `.profile`.
 
 ```mermaid
 classDiagram

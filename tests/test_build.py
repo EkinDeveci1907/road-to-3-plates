@@ -7,7 +7,7 @@ import pytest
 
 from conftest import REPO, build_friend
 
-FRIENDS_IN_THIS_REPO = [("Ahmed", "tpf", "ahm", "ahmed"), ("Shayan", "shy", "shy", "shayan"), ("Pavle", "pav", "pav", "pavle")]
+FRIENDS_IN_THIS_REPO = [("Ahmed", "tpf", "ahm", "ahmed"), ("Shayan", "shy", "shy", "shayan"), ("Pavle", "pav", "pav", "pavle"), ("Abby", "aby", "aby", "abby")]
 FRIEND_FOLDERS = [f[3] for f in FRIENDS_IN_THIS_REPO]
 
 

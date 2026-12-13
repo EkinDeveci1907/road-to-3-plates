@@ -7,6 +7,7 @@ files laid out the same way GitHub Pages does:
     /road-to-3-plates/shayan/   Shayan's copy
     /road-to-3-plates/pavle/    Pavle's copy
     /road-to-3-plates/ahmed/    Ahmed's copy
+    /road-to-3-plates/abby/     Abby's copy
 
 Each page is opened with window.R3P_TEST set, so the app hands the tests its functions (see the end
 of index.html). On a phone that is never set, so it does nothing there.
@@ -32,6 +33,7 @@ COPIES = {
     "ahmed": ("road-to-3-plates/ahmed/", "tpf"),
     "shayan": ("road-to-3-plates/shayan/", "shy"),
     "pavle": ("road-to-3-plates/pavle/", "pav"),
+    "abby": ("road-to-3-plates/abby/", "aby"),
 }
 
 # Halifax time, so dates line up the same on any computer (November is UTC-4)

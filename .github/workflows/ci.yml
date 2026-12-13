@@ -70,7 +70,7 @@ jobs:
           python-version: "3.12"
       - name: Every friend's copy in this repo matches a fresh build
         run: |
-          for spec in "Ahmed tpf ahm ahmed" "Shayan shy shy shayan" "Pavle pav pav pavle"; do
+          for spec in "Ahmed tpf ahm ahmed" "Shayan shy shy shayan" "Pavle pav pav pavle" "Abby aby aby abby"; do
             set -- $spec
             mkdir -p "dist/$4"
             python3 tools/make-friend.py "$1" "$2" "$3" "dist/$4/index.html" "dist/$4/sw.js" "dist/$4/manifest.webmanifest"

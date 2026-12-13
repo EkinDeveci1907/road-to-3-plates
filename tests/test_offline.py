@@ -15,7 +15,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 @pytest.mark.system
-@pytest.mark.parametrize("folder", ["ahmed", "shayan"])
+@pytest.mark.parametrize("folder", ["ahmed", "shayan", "abby"])
 def test_a_link_that_goes_down_still_opens_the_saved_app(browser, tmp_path, folder):
     # Arrange: one copy on its own small website, opened once so the phone saves it for offline use
     site = tmp_path / "site"

@@ -7,6 +7,8 @@ open instead of Eko's pre-loaded numbers and logs, and its own service-worker ca
 
     python3 tools/make-friend.py Ahmed  tpf ahm ahmed/index.html  ahmed/sw.js  ahmed/manifest.webmanifest
     python3 tools/make-friend.py Shayan shy shy shayan/index.html shayan/sw.js shayan/manifest.webmanifest
+    python3 tools/make-friend.py Pavle  pav pav pavle/index.html  pavle/sw.js  pavle/manifest.webmanifest
+    python3 tools/make-friend.py Abby   aby aby abby/index.html   abby/sw.js   abby/manifest.webmanifest
 
 After building, run the tests (pytest) before pushing.
 """

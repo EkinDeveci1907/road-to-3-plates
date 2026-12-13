@@ -26,7 +26,7 @@ def test_each_person_only_sees_their_own_workouts(open_app, base_url):
     app = open_app("eko", sessions=[workout("2026-11-16", "upperA", "Upper A", [("Barbell row", [(120, 8)])])])
 
     # Act
-    for copy in ("shayan", "pavle", "ahmed"):
+    for copy in ("shayan", "pavle", "ahmed", "abby"):
         folder, prefix = COPIES[copy]
         app.page.goto(base_url + folder)
         app.page.wait_for_function("() => window.__r3p")
