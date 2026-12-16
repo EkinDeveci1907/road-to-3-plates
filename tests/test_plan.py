@@ -30,7 +30,7 @@ def exercise(app, key, name):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("copy", ["eko", "ahmed", "shayan", "pavle"])
+@pytest.mark.parametrize("copy", ["eko", "ahmed", "shayan", "pavle", "abby"])
 def test_every_copy_has_the_rebuilt_week_in_order(open_app, copy):
     # Arrange
     app = open_app(copy, sessions=[], storage=None if copy == "eko" else FRIEND)

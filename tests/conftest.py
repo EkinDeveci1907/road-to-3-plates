@@ -6,8 +6,8 @@ files laid out the same way GitHub Pages does:
     /road-to-3-plates/          Eko's copy (this repo)
     /road-to-3-plates/shayan/   Shayan's copy
     /road-to-3-plates/pavle/    Pavle's copy
-    /Ahmed/                     Ahmed's copy, built fresh from index.html with tools/make-friend.py
-    /3-plates/                  Ahmed's old link, built the same way
+    /road-to-3-plates/ahmed/    Ahmed's copy
+    /road-to-3-plates/abby/     Abby's copy
 
 Each page is opened with window.R3P_TEST set, so the app hands the tests its functions (see the end
 of index.html). On a phone that is never set, so it does nothing there.
@@ -30,10 +30,10 @@ REPO = Path(__file__).resolve().parent.parent
 # copy name -> (folder on the site, storage prefix)
 COPIES = {
     "eko": ("road-to-3-plates/", "r235"),
-    "ahmed": ("Ahmed/", "tpf"),
-    "ahmed-old-link": ("3-plates/", "tpf"),
+    "ahmed": ("road-to-3-plates/ahmed/", "tpf"),
     "shayan": ("road-to-3-plates/shayan/", "shy"),
     "pavle": ("road-to-3-plates/pavle/", "pav"),
+    "abby": ("road-to-3-plates/abby/", "aby"),
 }
 
 # Halifax time, so dates line up the same on any computer (November is UTC-4)
@@ -41,12 +41,10 @@ IPHONE = {"viewport": {"width": 390, "height": 844}, "device_scale_factor": 2, "
           "timezone_id": "America/Halifax"}
 
 
-def build_friend(name, prefix, cache, out_dir, old_link=False):
+def build_friend(name, prefix, cache, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, "tools/make-friend.py", name, prefix, cache,
            str(out_dir / "index.html"), str(out_dir / "sw.js"), str(out_dir / "manifest.webmanifest")]
-    if old_link:
-        cmd.append("--old-link")
     subprocess.run(cmd, cwd=REPO, check=True, capture_output=True)
     for icon in REPO.glob("icon-*.png"):
         shutil.copy(icon, out_dir)
@@ -57,8 +55,6 @@ def site(tmp_path_factory):
     root = tmp_path_factory.mktemp("site")
     shutil.copytree(REPO, root / "road-to-3-plates",
                     ignore=shutil.ignore_patterns(".git", "node_modules", "tests", "__pycache__", ".pytest_cache"))
-    build_friend("Ahmed", "tpf", "ahm", root / "Ahmed", old_link=True)
-    build_friend("Ahmed", "tpf", "tpf", root / "3-plates", old_link=True)
     return root
 
 

@@ -7,9 +7,10 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 
 ## Links
 - Me: https://ekindeveci1907.github.io/road-to-3-plates/
-- Ahmed: https://ekindeveci1907.github.io/Ahmed/ (repo `ahmed`; old link `3-plates` just points there)
+- Ahmed: https://ekindeveci1907.github.io/road-to-3-plates/ahmed/ (folder `ahmed/` in this repo)
 - Shayan: https://ekindeveci1907.github.io/road-to-3-plates/shayan/ (folder `shayan/` in this repo)
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
+- Abby: https://ekindeveci1907.github.io/road-to-3-plates/abby/ (folder `abby/` in this repo)
 
 ## The plan (v6.3, Dec 2)
 Rebuilt from a research audit of the whole routine. Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B, same as before, with fewer and better-placed sets.
@@ -58,6 +59,8 @@ A reference page in place of the old Stats tab (which is gone). It only reads, i
 - The last set of the workout doesn't start a rest timer; it says to tap End workout (v5.12). A set logged as 0 × 0 isn't counted as a set anywhere.
 - Bench and squat rows show their own last sets when folded (the back-off row shows the back-off sets, not the top set). The date at the bottom can't be set to a day that hasn't happened.
 - Left open in the background and opened again on a new day, Today moves to that day (v5.8). A workout you're still logging past midnight stays on screen with its own date.
+- Missed a week (v6.4): if the last time you did an exercise is more than 10 days before the next time, a planned day for that workout went by in between and it wasn't logged, a weight that would have gone up stays the same the first time back, then goes up again the time after. A day you went but skipped the exercise (0 × 0) doesn't count as missed.
+- Beat the reps (v6.4): if the top set beats the planned reps by 2 or more at RPE 8 or easier, next time uses the RPE calculator instead of +5 lbs, never more than 20 lbs over last time.
 - Rest timer: silent. When rest is over it shows "Go" and highlights the next set (no beep).
 - Progress: weight-gain pace from weekly weigh-in averages, and a 315 countdown from the Monday top set.
 
@@ -67,14 +70,14 @@ Every copy is built from this repo's `index.html`. A change goes like this:
 1. Make a branch. Edit `index.html`, bump `APP_VERSION` in it and `VERSION` in `sw.js` (phones only update when `sw.js` changes).
 2. Rebuild the friends' copies (one codebase, different name and storage prefix):
 
+       python3 tools/make-friend.py Ahmed  tpf ahm ahmed/index.html ahmed/sw.js ahmed/manifest.webmanifest
        python3 tools/make-friend.py Shayan shy shy shayan/index.html shayan/sw.js shayan/manifest.webmanifest
        python3 tools/make-friend.py Pavle  pav pav pavle/index.html pavle/sw.js pavle/manifest.webmanifest
-       python3 tools/make-friend.py Ahmed  tpf ahm ../ahmed/index.html ../ahmed/sw.js ../ahmed/manifest.webmanifest --old-link
-       python3 tools/make-friend.py Ahmed  tpf tpf ../3-plates/index.html ../3-plates/sw.js ../3-plates/manifest.webmanifest --old-link
+       python3 tools/make-friend.py Abby   aby aby abby/index.html abby/sw.js abby/manifest.webmanifest
 
 3. Run the tests: `pip install -r requirements-dev.txt && python -m playwright install chromium && pytest`
 4. Push the branch and open a pull request. CI (`.github/workflows/ci.yml`) runs lint → test → build. Merge only when it's green.
-   GitHub Pages publishes `main` about a minute later. Then push the rebuilt files to the `ahmed` and `3-plates` repos.
+   GitHub Pages publishes `main` about a minute later. Every copy is in this repo, so that's the whole release.
 
 ```mermaid
 flowchart LR
@@ -85,7 +88,7 @@ flowchart LR
 ```
 
 ## Tests
-`pytest` runs the real app in a headless Chrome at iPhone size, against all five copies (Ahmed's two are built fresh for the run).
+`pytest` runs the real app in a headless Chrome at iPhone size, against all four copies.
 The page gets a test hook (`window.R3P_TEST`, at the end of `index.html`) that hands the tests the app's own functions; on a phone it's never set.
 The Google Sheet file (`logs.json`) and exercise photos are stubbed out, so tests only see their own workouts.
 
@@ -96,6 +99,7 @@ The Google Sheet file (`logs.json`) and exercise photos are stubbed out, so test
 - `tests/test_copies.py` (system): every copy opens clean, each person only sees their own workouts, logging and saving a set, an update never touches saved workouts.
 - `tests/test_after_block.py` (system): week 12 and later, the rolling top-set list, the Today fixes from v5.12.
 - `tests/test_build.py` (build): committed friend copies match a fresh build, no Eko data in them, the script parses, offline files exist.
+- `tests/test_offline.py` (system): when a copy's link goes down (404), the phone still opens its saved app, so the logs can be backed up.
 - `tests/test_real_backup.py`: restores a real phone export end to end. Skipped unless you run `R3P_BACKUP=path/to/export.csv pytest tests/test_real_backup.py`.
 
 Lint: `npm ci && npm run lint` (ESLint on the app script; errors block, code-smell warnings like very complex functions don't) and `ruff check tests tools`.
@@ -103,7 +107,7 @@ Known smell: the main click handler is one function with about 100 branches. Spl
 
 ## How the data is stored
 Each copy keeps its data in the phone's localStorage under its own prefix, because all copies live on the same website:
-`r235` (Eko), `tpf` (Ahmed, both links), `shy` (Shayan), `pav` (Pavle). Keys: `<prefix>.sessions`, `.bw` (body weight), `.checks`, `.drafts`, `.profile`.
+`r235` (Eko), `tpf` (Ahmed), `shy` (Shayan), `pav` (Pavle), `aby` (Abby). Keys: `<prefix>.sessions`, `.bw` (body weight), `.checks`, `.drafts`, `.profile`.
 
 ```mermaid
 classDiagram

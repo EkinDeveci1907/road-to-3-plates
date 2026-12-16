@@ -570,7 +570,7 @@ var SCHED={1:'upperA',3:'lowerA',4:'upperB',5:'lowerB'},CODE={upperA:'Up A',lowe
 var DAYS=[1,2,3,4,5,6,0],DSHORT={0:'Sun',1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat'},DLONG={0:'Sunday',1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday'},DNUM={Mon:1,Wed:3,Thu:4,Fri:5};
 var ALIASES={'Bench press – top set':['Bench press'],'Bench press – heavy set':['Bench press'],'DB shoulder press':['Shoulder press'],'Bench press – back-off sets':['Bench press'],'Bench press – volume':['Bench press'],'Squat – top set':['Squat'],'Squat – back-off sets':['Squat'],
  'Lat pulldown':['Lat pull down'],'Seated leg curl':['Leg curl'],'Leg curl':['Seated leg curl'],'Weighted dips':['Dips'],'Leg press':['Leg press / Bulgarian split squat'],
- 'Barbell / EZ-bar curl':['Barbell curl'],'Close-grip seated cable row':['Chest-supported / machine row','Machine row','Seated cable row'],'Standing calf raise':['Calf raises'],'Chest fly machine':['Cable fly'],'Cable fly':['Chest fly machine'],'Back extension (hyperextension)':['Back extension']};
+ 'Barbell / EZ-bar curl':['Barbell curl'],'Close-grip seated cable row':['Machine row','Seated cable row'],'Standing calf raise':['Calf raises'],'Chest fly machine':['Cable fly'],'Cable fly':['Chest fly machine'],'Back extension (hyperextension)':['Back extension']};
 var SWAPS={'Chest-supported / machine row':['Barbell row','Seated cable row','One-arm DB row'],'Close-grip bench press':['Weighted dips','Skull crushers'],'Single-arm lat pulldown':['Lat pulldown','Cable archer pull'],'Barbell row':['Chest-supported row','Seated cable row','One-arm DB row'],'Overhead press':['DB shoulder press','Machine shoulder press'],'DB shoulder press':['Machine shoulder press','Overhead press'],'Pull-ups':['Lat pulldown','Assisted pull-ups'],
  'Cable fly':['Chest fly machine','DB fly'],'Low-to-high cable fly':['Incline DB fly','Pec deck'],'Cable lateral raise':['DB lateral raise'],'DB lateral raise':['Cable lateral raise','Machine lateral raise'],'Barbell / EZ-bar curl':['DB curl','Cable curl'],'Romanian deadlift':['DB Romanian deadlift','Back extension'],'DB Romanian deadlift':['Romanian deadlift','Back extension'],
  'Leg press':['Hack squat','Goblet squat'],'Leg curl':['Seated leg curl','Lying leg curl'],'Standing calf raise':['Horizontal calf raise','Seated calf raise','Leg press calf raise'],'Hanging leg raise':['Captain’s chair knee raise'],'Decline sit-up':['Decline crunch','Decline reverse crunch','Ab machine crunch'],'Cable woodchop':['Pallof press','Decline oblique crunch'],'Hip abductor machine':['Cable hip abduction','Banded side steps'],
@@ -607,7 +607,7 @@ function lbs(n){return Math.round(n).toLocaleString('en-CA')}
 var LS={bad:false,get:function(k,d){var v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){LS.keep(k,v);return d}},
  keep:function(k,v){if(v==null)return;LS.bad=true;try{if(localStorage.getItem(k+'.unreadable')==null)localStorage.setItem(k+'.unreadable',v);}catch(e){/* phone storage full: nothing more we can do here */}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 var K={drafts:P+'.drafts',sessions:P+'.sessions',bw:P+'.bw',checks:P+'.checks',seeded:P+'.seeded',hint:P+'.hideInstall'};
-var APP_VERSION='6.3.2 (Dec 4)';
+var APP_VERSION='6.4 (Dec 13)';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= targets ================= */
@@ -699,8 +699,20 @@ function firstWeight(name){return CFG.first&&CFG.first[name]!=null?CFG.first[nam
 /* Logs that decide the next weight: on or after the plan change (and after a Settings reset). */
 /* A workout on the day of the plan change is already on the new plan, so that day counts too. */
 function since6(before){var s=sinceReset();return before>=PLAN6&&PLAN6>s?PLAN6:s;}
-/* The last time you did one of these exercises: every set with at least one rep, the heaviest weight used,
-   the sets at that weight, and the fewest and most reps and the hardest RPE among them. */
+/* Missed a week (v6.4): more than 10 days between the last time you did this exercise and the day you're doing it
+   next, a day that workout was planned on has already gone by in between, and that workout wasn't logged since.
+   Coming back from that, a weight that would have gone up stays the same; it goes up again the time after.
+   A day you went but skipped the exercise (0 x 0) isn't a missed week. Lighter weights after a missed rep stay. */
+var MISSED_TXT='You missed this workout last week, so the same weight again to ease back in. It goes up again next time.';
+function missedWeek(names,last,before){
+  if(Math.round((parseYmd(before)-parseYmd(last.date))/DAY)<=10)return false;
+  var keys=WORKOUTS.filter(function(w){return w.ex.some(function(x){return names.indexOf(x.name)>=0;});}).map(function(w){return w.key;});
+  var t=todayStr(),d=parseYmd(last.date),gone=false;
+  d.setDate(d.getDate()+1);
+  while(!gone&&ymd(d)<before&&ymd(d)<t){if(keys.indexOf(SCHED[d.getDay()])>=0)gone=true;d.setDate(d.getDate()+1);}
+  if(!gone)return false;
+  return !S.sessions.some(function(s){return s.date>last.date&&s.date<before&&(keys.indexOf(s.key)>=0||(s.exercises||[]).some(function(e){return names.indexOf(e.name)>=0;}));});
+}
 function lastSets(names,before,since,skipWeeks){
   var list=sorted();
   for(var i=0;i<list.length;i++){
@@ -813,10 +825,18 @@ function mainTarget(kind,before){
       if(last.maxR<f.reps||(last.rpe!=null&&last.rpe>9)){w=last.w-10;why=did+' '+(last.maxR<f.reps?'That missed '+f.reps+' reps':'That was harder than RPE 9')+', so 10 lbs lighter and build back up.';}
       else if(last.rpe==null){w=last.w;why=did+' No RPE was tapped, so the same weight again. Tap the RPE this time and it can go up.';}
       else if(last.rpe>8){w=last.w;why=did+' That was harder than RPE 8, so the same weight again.';}
+      else if(missedWeek(m.names,last,before)){w=last.w;why=did+' '+MISSED_TXT;}
+      else if(last.maxR>=f.reps+2){
+        /* beat the planned reps by 2 or more at RPE 8 or easier (v6.4): the RPE calculator, not just +5, and never more than +20 */
+        var bx=last.w*(1+(last.maxR+10-last.rpe)/30),bw=Math.max(last.w+5,r5(rpeLoad(bx,f.reps,f.rir)));
+        w=Math.min(bw,last.w+20);
+        why=did+' That was '+last.maxR+' reps when the plan asked for '+f.reps+'. The RPE calculator puts '+f.reps+' at '+f.rpe+' at about '+bw+' lbs (estimated max '+Math.round(bx)+')'+(bw>w?', so up the most it goes at once, 20 lbs.':'.');
+      }
       else{w=last.w+5;why=did+' RPE 8 or easier, so up 5 lbs.';}
     }else{
       if(last.minR<f.reps-1||(last.rpe!=null&&last.rpe>9)){w=last.w-5;why=did+' '+(last.minR<f.reps-1?'A set fell short of '+f.reps+' reps':'That went over RPE 9')+', so 5 lbs lighter.';}
       else if(last.rpe==null){w=last.w;why=did+' No RPE was tapped, so the same weight again. Tap the RPE this time and it can go up.';}
+      else if(last.minR>=f.reps&&last.rpe<=7.5&&missedWeek(m.names,last,before)){w=last.w;why=did+' '+MISSED_TXT;}
       else if(last.minR>=f.reps&&last.rpe<=7.5){w=last.w+5;why=did+' Every set was RPE 7.5 or easier, so up 5 lbs.';}
       else{w=last.w;why=did+' Same weight until every set gets '+f.reps+' reps at RPE 7.5 or easier.';}
     }
@@ -854,6 +874,7 @@ function recommend(rex,before){
          when 5 lbs would be more than 10% heavier, every set goes 5 reps past the top of the range before the jump. */
       var hi2=hi+5;
       if(!rex.bw&&last.w>0&&last.w<50&&!last.at.every(function(x){return +x.r>=hi2;}))return {w:last.w,reps:lo+'–'+hi2,why:did+' Every set hit '+hi+' reps. 5 lbs more would be '+Math.round(500/last.w)+'% heavier, so first take every set to '+hi2+' reps, then go up.',same:true};
+      if(missedWeek(names,last,before))return {w:last.w,why:did+' '+MISSED_TXT,same:true};
       return {w:last.w+5,why:did+' Every set hit '+(last.w>0&&last.w<50&&!rex.bw?hi2:hi)+' reps, so '+(last.w===0&&rex.bw?'add 5 lbs.':'up 5 lbs.'),up:true};
     }
     if(last.first<lo&&last.w>=5)return {w:last.w-5,why:did+' The first set was under '+lo+' reps, so 5 lbs lighter.',same:true};
@@ -1397,7 +1418,7 @@ function profileCard(){
   return h+'</section>';}
 function renderSetup(){document.body.classList.add('setup');finishEl.classList.remove('show');document.body.classList.remove('has-finish');weeksEl.innerHTML='';
   main.innerHTML='<div class="enter"><div class="pagehead"><h1>Let’s set you up</h1><p class="about">Takes a minute. Your numbers set your targets; after that the app follows what you log. You can change them later in Settings.</p></div>'+
-    '<section class="card">'+profileFields(true)+'<p class="fine">Not sure about bench or squat? Guess a bit low. Every exercise goes up 5 lbs a week from there.</p>'+
+    '<section class="card">'+profileFields(true)+'<p class="fine">Not sure about bench or squat? Guess a bit low. The app adjusts every weight from what you log.</p>'+
     '<button type="button" class="btn" data-act="setup-go" style="width:100%;margin-top:16px">Start training</button><button type="button" class="btn btn--ghost" data-act="restore" style="width:100%;margin-top:10px">Have a backup? Restore it</button></section></div>';}
 function renderSettings(){
   renderWeeks(todayStr());var lbk=LS.get(P+'.lastBackup',null),stale=!lbk||(Date.now()-parseYmd(lbk).getTime())>14*DAY;
@@ -1757,7 +1778,7 @@ function cloudCard(){var u=cloudUrl(),at=LS.get(P+'.cloudAt',0),top='<div style=
   return top+'<label class="flabel" for="cloudIn" style="margin-top:0">Sync with your Google Sheet: paste its link</label><div class="inline" style="margin-top:0"><input class="field" id="cloudIn" type="url" placeholder="https://script.google.com/macros/s/\u2026" autocomplete="off"><button type="button" class="btn" data-act="cloudon">Connect</button></div><p class="fine">Once connected, every workout is also saved in your sheet, so nothing is lost if your phone is.</p></div>';}
 /* Test hook. The automated tests in tests/ open the page with window.R3P_TEST set and get these functions
    to check them one at a time. On a phone it is never set, so this does nothing. */
-if(typeof window.R3P_TEST==='function')window.R3P_TEST({e1rm:e1rm,plusFive:plusFive,weekIndex:weekIndex,workout:workout,lastWorking:lastWorking,lastDone:lastDone,
+if(typeof window.R3P_TEST==='function')window.R3P_TEST({e1rm:e1rm,missedWeek:missedWeek,plusFive:plusFive,weekIndex:weekIndex,workout:workout,lastWorking:lastWorking,lastDone:lastDone,
   recommend:recommend,resolveEx:resolveEx,mainTarget:mainTarget,phWeight:phWeight,toCsv:toCsv,sessionsFromCsv:sessionsFromCsv,mergeSessions:mergeSessions,state:function(){return S;},
   swaps:function(n){return SWAPS[n]||[];},rpeLoad:rpeLoad});
 /* The phone keeps the app open in the background, so it often comes back hours later without reloading.

@@ -16,8 +16,7 @@ def test_every_copy_opens_without_errors(open_app, copy):
     if copy == "eko":
         assert "Lower A" in body  # Wednesday's workout
     else:
-        name = "Ahmed" if copy.startswith("ahmed") else copy.capitalize()
-        assert name in app.page.title()
+        assert copy.capitalize() in app.page.title()
         assert "Eko" not in body
 
 
@@ -27,7 +26,7 @@ def test_each_person_only_sees_their_own_workouts(open_app, base_url):
     app = open_app("eko", sessions=[workout("2026-11-16", "upperA", "Upper A", [("Barbell row", [(120, 8)])])])
 
     # Act
-    for copy in ("shayan", "pavle", "ahmed"):
+    for copy in ("shayan", "pavle", "ahmed", "abby"):
         folder, prefix = COPIES[copy]
         app.page.goto(base_url + folder)
         app.page.wait_for_function("() => window.__r3p")
