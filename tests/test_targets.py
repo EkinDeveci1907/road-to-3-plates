@@ -312,28 +312,22 @@ def test_week_13_is_one_heavy_single_with_no_back_off_sets(open_app):
 
 
 @pytest.mark.unit
-def test_pivot_week_after_the_bench_estimate_drops_two_mondays_in_a_row(open_app):
-    # Arrange: 235 x 3 at RPE 8, then the same weight at RPE 9, then at RPE 9.5: the estimate fell twice
-    hist = [top_set("2026-12-07", 235, 3, 8), top_set("2026-12-14", 235, 3, 9), top_set("2026-12-21", 235, 3, 9.5)]
-    app = open_app("eko", sessions=hist, today="2026-12-28")
+def test_pivot_week_after_the_bench_estimate_drops_two_times_in_a_row(open_app):
+    # Arrange: 235 x 3 at RPE 8, then the same weight at RPE 9, then at RPE 9.5: the estimate fell twice.
+    # All on the old plan, which ended with the week of Dec 21.
+    hist = [top_set("2026-12-03", 235, 3, 8), top_set("2026-12-07", 235, 3, 9), top_set("2026-12-14", 235, 3, 9.5)]
+    app = open_app("eko", sessions=hist, today="2026-12-21")
 
-    # Act: Monday Dec 28 is the pivot week; Jan 4 is back to normal
-    top = app.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2026-12-28')")
-    back = app.page.evaluate("() => window.__r3p.mainTarget('benchBack', '2026-12-28')")
-    row = app.page.evaluate("""() => { const t = window.__r3p, d = '2026-12-28';
-        return t.resolveEx(t.workout('upperA').ex.find(x => x.name === 'Incline DB press'), t.weekIndex(d), d); }""")
-    light = top_set("2026-12-28", 205, 3, 6)
-    later = open_app("eko", sessions=hist + [light], today="2027-01-04")
-    normal = later.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2027-01-04')")
-    row_after = later.page.evaluate("""() => { const t = window.__r3p, d = '2027-01-04';
+    # Act: Monday Dec 21 is the pivot week
+    top = app.page.evaluate("() => window.__r3p.mainTarget('benchTop', '2026-12-21')")
+    back = app.page.evaluate("() => window.__r3p.mainTarget('benchBack', '2026-12-21')")
+    row = app.page.evaluate("""() => { const t = window.__r3p, d = '2026-12-21';
         return t.resolveEx(t.workout('upperA').ex.find(x => x.name === 'Incline DB press'), t.weekIndex(d), d); }""")
 
     # Assert: RPE 9.5 means 10 lbs off (225), then about 10% lighter for the pivot week; one set fewer everywhere.
-    # The week after starts from the last normal Monday, not from the light one.
+    # The week after a pivot is covered for the five-day plan in test_plan7.py.
     assert top["w"] == 205 and "Pivot week" in top["why"]
     assert back["sets"] == 2 and row["sets"] == 2
-    assert normal["w"] == 225 and "Pivot week" not in normal["why"]
-    assert row_after["sets"] == 3
 
 
 @pytest.mark.unit
