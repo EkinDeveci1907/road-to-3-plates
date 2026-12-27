@@ -12,7 +12,26 @@ Logs are saved on the phone. Settings (gear) → Back up now keeps a copy; Resto
 - Pavle: https://ekindeveci1907.github.io/road-to-3-plates/pavle/ (folder `pavle/` in this repo)
 - Abby: https://ekindeveci1907.github.io/road-to-3-plates/abby/ (folder `abby/` in this repo)
 
-## The plan (v6.3, Dec 2)
+## The plan (v7.0, starts Monday Dec 28)
+Five days: Mon Upper, Tue Legs, Wed Shoulders and arms, Fri Push, Sat Pull. Rest on Thursday and Sunday. Straight sets, heaviest lifts first, abs last.
+
+- Mon Upper: incline dumbbell press 3 × 6–10 → weighted pull-ups 3 × 6–8 → low-to-high cable fly 3 × 10–15 → seated wide-grip row 3 × 8–10 → one-arm cable lateral raise 4 × 12–15 → reverse pec deck 3 × 10–15 → V-bar cable crunch 2 × 10–15 → weighted decline sit-up 2 × 8–12
+- Tue Legs: squat 3 × 5–6 → leg extension 3 × 10–12 → barbell Romanian deadlift 3 × 6–8 → seated leg curl 3 × 8–12 → adductor 2 × 10–15 → abductor 2 × 12–15 → standing calf raise 3 × 12–15 → toe raise 1 × 15–25 → back extension 2 × 10–15
+- Wed Shoulders and arms: machine shoulder press 3 × 6–10 → lat pulldown 3 × 10–12 → weighted dip 2 × 6–10 → dumbbell lateral raise 5 × 10–15 → incline dumbbell curl 3 × 8–12 → incline EZ-bar skull crusher 3 × 8–10 → one-arm preacher curl 3 × 8–12
+- Fri Push: flat bench 3 × 5–7 → incline dumbbell press 3 × 8–12 → dumbbell lateral raise 5 × 10–15 → chest fly machine 2 × 12–15 → incline EZ-bar skull crusher 3 × 8–10 → triceps pushdown 3 × 10–12
+- Sat Pull: lat pulldown 3 × 8–10 → one-arm cable row 3 × 8–12 → one-arm lat pulldown 2 × 10–12 → face pull 2 × 12–15 → one-arm preacher curl 3 × 8–12 → EZ-bar reverse curl 2 × 10–12 → V-bar cable crunch 2 × 10–15 → weighted decline sit-up 2 × 8–12 → Russian twist 2 sets to failure
+
+How it works in the code:
+- `WORKOUTS7` is this plan and `WORKOUTS6` is the old one. The old one stays so old workouts can still be opened, edited and saved, and so the calendar keeps the old four-day week for dates before Dec 28 (`planOn`).
+- New workouts are saved under new keys (`upper`, `legs`, `arms`, `push`, `pull`), so they can never replace an old workout. Nothing in the saved data changes.
+- Bench and squat are one row each with an RPE tap (`rangeTarget`). Every exercise goes up the same way: same weight until every set hits the top of its reps, then 5 lbs more.
+- `own: true`: incline dumbbell press and lat pulldown are on two days with different reps, so each day keeps its own weight.
+- Only logs from Dec 26 on decide the next weight. The first weights are in `CFG.first7` (my copy only). Friends start from the RPE calculator on their own logs. An exercise they never did shows a note on how to find the weight.
+- Sets typed into an old workout that was never saved show up in a note on Today with an Open button.
+
+The sections below describe the old plan and how its targets worked. They still apply to workouts before Dec 28.
+
+## The old plan (v6.3, Dec 2)
 Rebuilt from a research audit of the whole routine. Mon Upper A, Wed Lower A, Thu Upper B, Fri Lower B, same as before, with fewer and better-placed sets.
 Every row shows the exact weight, the reps and a target effort. RPE is how hard a set felt out of 10: 10 = nothing left, 9 = 1 rep left, 8 = 2 reps left.
 
@@ -53,8 +72,8 @@ A reference page in place of the old Stats tab (which is gone). It only reads, i
 - Bench and squat tables: the weight for 1 to 8 reps at RPE 7 to 10, from the estimated max of your best recent set.
 
 ## Today tab
-- All seven days across the top, opens on today. Tue, Sat and Sun are rest days: a rest page (eat, sleep, chill) that says what's next, offers "Train anyway", and keeps a missed day open until Sunday ("Do Lower B today").
-- Mon/Wed/Thu/Fri dots fill in as the week goes. Swipe left or right to move between days.
+- All seven days across the top, opens on today. Thu and Sun are rest days: a rest page (eat, sleep, chill) that says what's next, offers "Train anyway", and keeps a missed day open until Sunday ("Do Lower B today").
+- Mon/Tue/Wed/Fri/Sat dots fill in as the week goes. Swipe left or right to move between days.
 - A finished exercise folds to one line. Once a workout is saved the bar says "Workout done" with a Review button.
 - The last set of the workout doesn't start a rest timer; it says to tap End workout (v5.12). A set logged as 0 × 0 isn't counted as a set anywhere.
 - Bench and squat rows show their own last sets when folded (the back-off row shows the back-off sets, not the top set). The date at the bottom can't be set to a day that hasn't happened.
@@ -88,11 +107,12 @@ flowchart LR
 ```
 
 ## Tests
-`pytest` runs the real app in a headless Chrome at iPhone size, against all four copies.
+`pytest` runs the real app in a headless Chrome at iPhone size, against all five copies.
 The page gets a test hook (`window.R3P_TEST`, at the end of `index.html`) that hands the tests the app's own functions; on a phone it's never set.
 The Google Sheet file (`logs.json`) and exercise photos are stubbed out, so tests only see their own workouts.
 
 - `tests/test_targets.py`, `tests/test_plan.py` (unit): suggested weights, "last time", the weekly plan.
+- `tests/test_plan7.py` (all kinds): the five-day plan in every copy, first weights, going up, and that updating to it loses nothing.
 - `tests/test_rpe_tab.py` (unit + system): the RPE tab in every copy, its tables, the max-to-weight formula.
 - `tests/test_new_day.py` (system + integration): Today on a new day, sheet sync after undo, unreadable storage.
 - `tests/test_backup.py` (integration): CSV export ↔ restore, JSON restore, never losing or duplicating a workout.
